@@ -195,6 +195,21 @@ function renderFilters() {
 
         container.appendChild(button);
     });
+    
+    const clearButton = document.createElement("button");
+
+    clearButton.type = "button";
+    clearButton.className = "clear-tags";
+    clearButton.textContent = "×";
+    clearButton.setAttribute("aria-label", "Clear tag filters");
+    clearButton.disabled = !selectedTags.size;
+    
+    clearButton.onclick = () => {
+        selectedTags.clear();
+        renderSpots();
+    };
+    
+    container.appendChild(clearButton);
 }
 
 function matchesFilters(spot) {
@@ -418,7 +433,7 @@ function openSpotForm(spot = null) {
         }
     }
     
-    renderSpotTagPicker();
+    updateLateTag();
 
     spotDialog.showModal();
 }
@@ -637,3 +652,48 @@ function renderSpotTagPicker() {
         container.appendChild(button);
     });
 }
+
+function updateLateTag() {
+    const fields = spotForm.elements;
+
+    const hours = fields.namedItem("hours")?.value ||
+        `${fields.namedItem("open")?.value || ""}–${fields.namedItem("close")?.value || ""}`;
+
+    const field = fields.namedItem("tags");
+
+    const tags = new Set(
+        field.value.split(",")
+            .map(t => t.trim())
+            .filter(Boolean)
+    );
+
+    const ranges = [...hours.matchAll(
+        /(\d{2}:\d{2})\s*[–—-]\s*(\d{2}:\d{2})/g
+    )];
+
+    const allDay = /24 hours/i.test(hours);
+
+    if (ranges.length || allDay) {
+        const isLate = allDay || ranges.some(range => {
+            const open = toMinutes(range[1]);
+            const close = toMinutes(range[2]);
+
+            return close > 1320 || close < open;
+        });
+
+        if (isLate) {
+            tags.add("Open late");
+        } else {
+            tags.delete("Open late");
+        }
+    }
+
+    field.value = [...tags].join(", ");
+    renderSpotTagPicker();
+}
+
+spotForm.querySelectorAll(
+    'input[type="time"], [name="hours"]'
+).forEach(field => {
+    field.addEventListener("change", updateLateTag);
+});
