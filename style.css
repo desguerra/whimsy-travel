@@ -182,3 +182,9 @@ nav button:last-child {
 .spot-card:not(.closing-soon) .status {
     color: var(--green);
 }
+
+.spot-actions button.visited {
+    background: var(--green);
+    color: var(--background);
+    border-color: var(--green);
+}
