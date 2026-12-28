@@ -65,7 +65,9 @@ function renderSpots() {
                 <span class="status">
                     ${escapeHTML(spot.status)}
                 </span>
-                <button class="favorite">
+                <button class="favorite"
+                        data-action="favorite"
+                        data-id="${encodeURIComponent(spot.row_id)}">
                     ${spot.favorite ? "★" : "☆"}
                 </button>
             </div>
@@ -92,7 +94,11 @@ function renderSpots() {
 
             <div class="spot-actions">
                 <button>↗ Maps</button>
-                <button>Mark visited</button>
+                <button data-action="visited"
+                        data-id="${encodeURIComponent(spot.row_id)}"
+                        class="${spot.visited ? "visited" : ""}">
+                    ${spot.visited ? "✓ Visited" : "Mark visited"}
+                </button>
                 <button>Edit</button>
             </div>
         </article>
