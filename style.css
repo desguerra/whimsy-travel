@@ -451,3 +451,54 @@ button:active {
     transform: none;
     opacity: 0.8;
 }
+
+#sync-status {
+    color: var(--muted);
+}
+
+#sync-status.online {
+    color: var(--green);
+}
+
+.clear-field {
+    position: relative;
+    display: block;
+    min-width: 0;
+}
+
+.clear-field input,
+.clear-field textarea {
+    padding-right: 40px;
+}
+
+.clear-input {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 23px;
+    height: 23px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: var(--border);
+    color: var(--muted);
+    font-size: 17px;
+    line-height: 1;
+}
+
+.clear-input:active {
+    transform: translateY(-50%);
+}
+
+.clear-field textarea + .clear-input {
+    top: 20px;
+}
+
+.clear-field :placeholder-shown + .clear-input {
+    display: none;
+}
+
+input::-webkit-search-cancel-button {
+    display: none;
+}
