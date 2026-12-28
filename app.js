@@ -213,3 +213,47 @@ document.getElementById("spot-list")
     });
     
 setInterval(renderSpots, 60000);
+
+const spotDialog = document.getElementById("spot-dialog");
+const spotForm = document.getElementById("spot-form");
+
+document.getElementById("add-spot").onclick = () => {
+    spotForm.reset();
+    spotDialog.showModal();
+};
+
+document.getElementById("cancel-spot").onclick = () => {
+    spotDialog.close();
+};
+
+spotForm.addEventListener("submit", event => {
+    event.preventDefault();
+
+    const fields = Object.fromEntries(
+        new FormData(spotForm)
+    );
+
+    const newSpot = {
+        row_id: crypto.randomUUID(),
+        name: fields.name.trim(),
+        area: fields.area.trim(),
+        maps_url: fields.maps_url,
+        tags: fields.tags.split(",")
+            .map(tag => tag.trim())
+            .filter(Boolean),
+        hours: fields.open && fields.close
+            ? `${fields.open}–${fields.close}`
+            : "",
+        cash: fields.cash,
+        card: fields.card,
+        tap_to_pay: fields.tap_to_pay,
+        notes: fields.notes,
+        favorite: false,
+        visited: false
+    };
+
+    spots.push(newSpot);
+    saveSpots();
+    renderSpots();
+    spotDialog.close();
+});
