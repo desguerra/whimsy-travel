@@ -251,3 +251,9 @@ button.primary {
     color: var(--background);
     font-weight: bold;
 }
+
+#delete-spot {
+    color: var(--pink);
+    background: transparent;
+    border-color: var(--pink);
+}
