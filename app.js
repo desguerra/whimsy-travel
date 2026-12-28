@@ -54,15 +54,90 @@ function escapeHTML(value) {
     return element.innerHTML;
 }
 
+const currentTrip = {
+    name: "Japan with family",
+    timezone: "Asia/Tokyo",
+    timezoneLabel: "JST"
+};
+
+function getTripTime() {
+    return new Intl.DateTimeFormat("en-GB", {
+        timeZone: currentTrip.timezone,
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23"
+    }).format(new Date());
+}
+
+function updateClock() {
+    document.getElementById("trip-clock").textContent =
+        `${getTripTime()} ${currentTrip.timezoneLabel}`;
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+
+function toMinutes(time) {
+    const [hours, minutes] = time.split(":").map(Number);
+    return hours * 60 + minutes;
+}
+
+function getSpotStatus(spot) {
+    const [open, close] = spot.hours.split(/[–-]/);
+
+    if (!open || !close) {
+        return {
+            status: "Hours unknown",
+            closingSoon: false,
+            isOpen: false
+        };
+    }
+
+    const now = toMinutes(getTripTime());
+    const start = toMinutes(open);
+    const end = toMinutes(close);
+
+    const isOpen = end < start
+        ? now >= start || now < end
+        : now >= start && now < end;
+
+    const remaining = (end - now + 1440) % 1440;
+    const closingSoon = isOpen && remaining <= 60;
+
+    return {
+        isOpen,
+        closingSoon,
+        status: closingSoon
+            ? `Closes in ${remaining} min`
+            : isOpen
+                ? `Open until ${close}`
+                : "Closed"
+    };
+}
+
+function priority(spot) {
+    if (spot.visited) return 5;
+    if (spot.closingSoon) return 0;
+    if (spot.isOpen && spot.favorite) return 1;
+    if (spot.isOpen) return 2;
+    if (spot.favorite) return 3;
+    return 4;
+}
+
 function renderSpots() {
     const list = document.getElementById("spot-list");
 
-    list.innerHTML = spots.map(spot => `
+    const sortedSpots = spots.map(spot => ({
+        ...spot,
+        ...getSpotStatus(spot)
+    })).sort((a, b) => priority(a) - priority(b));
+    
+    list.innerHTML = sortedSpots.map(spot => `
         <article class="spot-card
             ${spot.closingSoon ? "closing-soon" : ""}">
 
             <div class="spot-header">
-                <span class="status">
+                <span class="status ${spot.isOpen ? 'open' : 'closed'}">
                     ${escapeHTML(spot.status)}
                 </span>
                 <button class="favorite"
@@ -134,4 +209,7 @@ document.getElementById("spot-list")
 
         saveSpots();
         renderSpots();
+        
     });
+    
+setInterval(renderSpots, 60000);
