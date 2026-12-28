@@ -219,7 +219,7 @@ function renderSpots() {
         ...getSpotStatus(spot)
     })).sort((a, b) => priority(a) - priority(b));
     
-    list.innerHTML = sortedSpots.filter(matchesFilters).map(spot => `
+    const renderCard = spot => `
         <article class="spot-card
             ${spot.closingSoon ? "closing-soon" : ""}">
 
@@ -272,7 +272,54 @@ function renderSpots() {
                 </button>
             </div>
         </article>
-    `).join("");
+    `;
+    
+    const sections = [
+        {
+            title: "Closing soon",
+            color: "pink",
+            match: s => !s.visited && s.closingSoon
+        },
+        {
+            title: "Favorites",
+            color: "yellow",
+            match: s => !s.visited && !s.closingSoon && s.favorite
+        },
+        {
+            title: "Open now",
+            color: "green",
+            match: s => !s.visited && !s.closingSoon &&
+                !s.favorite && s.isOpen
+        },
+        {
+            title: "Other spots",
+            color: "purple",
+            match: s => !s.visited && !s.favorite && !s.isOpen
+        },
+        {
+            title: "Visited",
+            color: "muted",
+            match: s => s.visited
+        }
+    ];
+    
+    const visible = sortedSpots.filter(matchesFilters);
+    
+    list.innerHTML = sections.map(section => {
+        const items = visible.filter(section.match);
+    
+        if (!items.length) return "";
+    
+        return `
+            <section class="spot-section">
+                <h3 class="section-heading ${section.color}">
+                    ${section.title}
+                    <span>${items.length}</span>
+                </h3>
+                ${items.map(renderCard).join("")}
+            </section>
+        `;
+    }).join("") || "<p>No matching spots.</p>";
 }
 
 renderSpots();
@@ -400,7 +447,10 @@ spotForm.addEventListener("submit", event => {
         tap_to_pay: fields.tap_to_pay,
         notes: fields.notes,
         favorite: existing?.favorite ?? false,
-        visited: existing?.visited ?? false
+        visited: existing?.visited ?? false,
+        address: fields.address,
+        coordinates: parseAppleMapsLink(fields.maps_url)?.coordinates || "",
+        apple_place_id: parseAppleMapsLink(fields.maps_url)?.apple_place_id || ""
     };
 
     if (editingId) {
@@ -433,3 +483,66 @@ document.querySelectorAll("#filters select")
     .forEach(select => {
         select.addEventListener("change", renderSpots);
     });
+    
+function parseAppleMapsLink(link) {
+    try {
+        const url = new URL(link);
+
+        if (url.hostname !== "maps.apple.com") {
+            return null;
+        }
+
+        return {
+            name: url.searchParams.get("name")
+                || url.searchParams.get("q") || "",
+            address: url.searchParams.get("address") || "",
+            coordinates: url.searchParams.get("coordinate")
+                || url.searchParams.get("ll") || "",
+            apple_place_id:
+                url.searchParams.get("place-id") || ""
+        };
+    } catch {
+        return null;
+    }
+}
+
+const mapsInput = spotForm.elements.namedItem("maps_url");
+
+function autofillMaps() {
+    const info = parseAppleMapsLink(mapsInput.value);
+
+    if (!info) return;
+
+    for (const key of ["name", "address"]) {
+        const field = spotForm.elements.namedItem(key);
+
+        if (!field.value && info[key]) {
+            field.value = info[key];
+        }
+    }
+
+    document.getElementById("import-status").textContent =
+        info.name || info.address
+            ? "✓ Location details imported"
+            : "Link saved · No location details in URL";
+}
+
+mapsInput.addEventListener("change", autofillMaps);
+
+mapsInput.addEventListener("paste", () => {
+    setTimeout(autofillMaps, 0);
+});
+
+function updateConnection() {
+    const status = document.getElementById("sync-status");
+
+    status.textContent = navigator.onLine
+        ? "Local only" : "Offline";
+
+    status.classList.toggle("online", navigator.onLine);
+}
+
+window.addEventListener("online", updateConnection);
+window.addEventListener("offline", updateConnection);
+
+updateConnection();
