@@ -594,3 +594,94 @@ input::-webkit-search-cancel-button {
 .clear-tags:disabled {
     opacity: 0.3;
 }
+
+.tag-food { --tag-accent: var(--pink); }
+.tag-shopping { --tag-accent: var(--purple); }
+.tag-cafe { --tag-accent: var(--yellow); }
+.tag-sightseeing { --tag-accent: var(--green); }
+
+.tag-konbini,
+.tag-nature {
+    --tag-accent: var(--green);
+}
+
+.tag-museum { --tag-accent: #B9A3ED; }
+.tag-open-late { --tag-accent: #8FD9DD; }
+.tag-fancy { --tag-accent: #F3BC9C; }
+
+.filter-tag.active {
+    background: var(--tag-accent, var(--purple));
+    border-color: var(--tag-accent, var(--purple));
+    color: var(--background);
+}
+
+.search-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.search-row > .clear-field,
+.search-row > input {
+    flex: 1;
+    min-width: 0;
+}
+
+#toggle-filters {
+    flex: none;
+    font-size: 12px;
+}
+
+#filter-panel {
+    display: grid;
+    gap: 10px;
+}
+
+#filter-panel[hidden] {
+    display: none;
+}
+
+#tag-filters {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.tag-rail {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.tag-rail::-webkit-scrollbar {
+    display: none;
+}
+
+.tag-rail .filter-tag {
+    white-space: nowrap;
+}
+
+#tag-filters.expanded .tag-rail {
+    flex-wrap: wrap;
+    overflow: visible;
+}
+
+.clear-tags,
+.expand-tags {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    font-size: 16px;
+}
+
+.expand-tags {
+    background: transparent;
+    color: var(--muted);
+}
