@@ -172,7 +172,14 @@ function renderFilters() {
 
     const container = document.getElementById("tag-filters");
     container.replaceChildren();
+    
+    container.classList.toggle("expanded", tagsExpanded);
 
+    const tagRail = document.createElement("div");
+    tagRail.className = "tag-rail";
+    
+    container.appendChild(tagRail);
+    
     tags.forEach(tag => {
         const button = document.createElement("button");
 
@@ -193,7 +200,7 @@ function renderFilters() {
             renderSpots();
         };
 
-        container.appendChild(button);
+        tagRail.appendChild(button);
     });
     
     const clearButton = document.createElement("button");
@@ -210,6 +217,26 @@ function renderFilters() {
     };
     
     container.appendChild(clearButton);
+    
+    const expandButton = document.createElement("button");
+
+    expandButton.type = "button";
+    expandButton.className = "expand-tags";
+    expandButton.textContent = tagsExpanded ? "⌃" : "⌄";
+    
+    expandButton.setAttribute("aria-label", "Expand tags");
+    expandButton.setAttribute("aria-expanded", tagsExpanded);
+    
+    expandButton.onclick = () => {
+        tagsExpanded = !tagsExpanded;
+    
+        container.classList.toggle("expanded", tagsExpanded);
+    
+        expandButton.textContent = tagsExpanded ? "⌃" : "⌄";
+        expandButton.setAttribute("aria-expanded", tagsExpanded);
+    };
+    
+    container.appendChild(expandButton);
 }
 
 function matchesFilters(spot) {
@@ -697,3 +724,14 @@ spotForm.querySelectorAll(
 ).forEach(field => {
     field.addEventListener("change", updateLateTag);
 });
+
+const filterPanel = document.getElementById("filter-panel");
+const filterButton = document.getElementById("toggle-filters");
+
+filterButton.onclick = () => {
+    filterPanel.hidden = !filterPanel.hidden;
+
+    filterButton.setAttribute(
+        "aria-expanded", !filterPanel.hidden
+    );
+};
