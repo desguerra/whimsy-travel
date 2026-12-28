@@ -257,3 +257,100 @@ button.primary {
     background: transparent;
     border-color: var(--pink);
 }
+
+h1 {
+    font-size: 32px;
+    letter-spacing: -2px;
+    font-weight: 800;
+}
+
+#current-trip {
+    background: #30273D;
+    border-radius: 14px;
+}
+
+#filters {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.filter-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.filter-row select {
+    font-size: 12px;
+    background: #30273D;
+    padding: 10px 6px;
+}
+
+#tag-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.filter-tag {
+    flex: none;
+    padding: 7px 12px;
+    font-size: 12px;
+    border-bottom: 3px solid var(--border);
+}
+
+.filter-tag.active {
+    background: var(--purple);
+    color: var(--background);
+}
+
+.spot-card {
+    border-radius: 14px;
+    box-shadow: 0 4px 0 #100D17;
+    margin-bottom: 16px;
+}
+
+.status::before {
+    content: "● ";
+}
+
+.tag {
+    font-weight: 600;
+}
+
+.tag-food {
+    background: #462C42;
+    color: var(--pink);
+}
+
+.tag-shopping {
+    background: #38294D;
+    color: var(--purple);
+}
+
+.tag-cafe {
+    background: #453C29;
+    color: var(--yellow);
+}
+
+.tag-sightseeing {
+    background: #35412B;
+    color: var(--green);
+}
+
+nav button {
+    background: #30273D;
+    border-bottom: 4px solid #100D17;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+nav button:first-child {
+    background: var(--purple);
+    color: var(--background);
+}
+
+button:active {
+    transform: translateY(2px);
+}
