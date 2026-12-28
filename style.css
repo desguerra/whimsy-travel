@@ -188,3 +188,7 @@ nav button:last-child {
     color: var(--background);
     border-color: var(--green);
 }
+
+.spot-card .status.closed {
+    color: var(--muted);
+}
