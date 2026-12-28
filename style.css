@@ -502,3 +502,20 @@ button:active {
 input::-webkit-search-cancel-button {
     display: none;
 }
+
+.section-heading {
+    width: fit-content;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    background: color-mix(
+        in srgb, currentColor 14%, transparent
+    );
+    margin: 24px 0 12px;
+}
+
+.section-heading::before {
+    width: 6px;
+    height: 6px;
+}
