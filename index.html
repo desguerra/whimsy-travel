@@ -34,7 +34,7 @@
     
     <dialog id="spot-dialog">
         <form id="spot-form">
-            <h2>Add spot</h2>
+            <h2 id="form-title">Add spot</h2>
     
             <label>Maps link
                 <input name="maps_url" type="url"
@@ -100,6 +100,9 @@
                 </button>
                 <button type="submit" class="primary">
                     Save spot
+                </button>
+                <button type="button" id="delete-spot" hidden>
+                    Delete spot
                 </button>
             </div>
         </form>
