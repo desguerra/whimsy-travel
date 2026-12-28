@@ -440,3 +440,14 @@ header h1 {
 #import-status {
     color: var(--green);
 }
+
+nav button,
+.filter-tag {
+    border-bottom: 1px solid var(--border);
+    box-shadow: none;
+}
+
+button:active {
+    transform: none;
+    opacity: 0.8;
+}
