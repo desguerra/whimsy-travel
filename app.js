@@ -1,0 +1,91 @@
+const spots = [
+    {
+        row_id: "sample-1",
+        name: "Stationery Shop",
+        area: "Ginza",
+        hours: "10:00–17:00",
+        status: "Closes in 30 min",
+        closingSoon: true,
+        tags: ["Shopping"],
+        cash: "Y",
+        card: "Y",
+        tap_to_pay: "U",
+        favorite: true,
+        visited: false,
+        notes: "Look for fountain pens!"
+    },
+    {
+        row_id: "sample-2",
+        name: "Little Udon Shop",
+        area: "Shinjuku",
+        hours: "11:00–21:00",
+        status: "Open until 21:00",
+        closingSoon: false,
+        tags: ["Food"],
+        cash: "Y",
+        card: "N",
+        tap_to_pay: "N",
+        favorite: true,
+        visited: false,
+        notes: "Try the curry udon."
+    }
+];
+
+const paymentIcons = {
+    Y: "✅",
+    N: "❌",
+    U: "❔"
+};
+
+function escapeHTML(value) {
+    const element = document.createElement("div");
+    element.textContent = value;
+    return element.innerHTML;
+}
+
+function renderSpots() {
+    const list = document.getElementById("spot-list");
+
+    list.innerHTML = spots.map(spot => `
+        <article class="spot-card
+            ${spot.closingSoon ? "closing-soon" : ""}">
+
+            <div class="spot-header">
+                <span class="status">
+                    ${escapeHTML(spot.status)}
+                </span>
+                <button class="favorite">
+                    ${spot.favorite ? "★" : "☆"}
+                </button>
+            </div>
+
+            <h3>${escapeHTML(spot.name)}</h3>
+
+            <p class="location">
+                ${escapeHTML(spot.area)} · ${escapeHTML(spot.hours)}
+            </p>
+
+            <div class="tags">
+                ${spot.tags.map(tag => `
+                    <span class="tag">${escapeHTML(tag)}</span>
+                `).join("")}
+            </div>
+
+            <p class="notes">${escapeHTML(spot.notes)}</p>
+
+            <div class="payments">
+                <span>Cash ${paymentIcons[spot.cash]}</span>
+                <span>Card ${paymentIcons[spot.card]}</span>
+                <span>Tap ${paymentIcons[spot.tap_to_pay]}</span>
+            </div>
+
+            <div class="spot-actions">
+                <button>↗ Maps</button>
+                <button>Mark visited</button>
+                <button>Edit</button>
+            </div>
+        </article>
+    `).join("");
+}
+
+renderSpots();
