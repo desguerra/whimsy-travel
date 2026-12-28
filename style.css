@@ -1,0 +1,91 @@
+:root {
+    --background: #16121E;
+    --surface: #252030;
+    --border: #483A55;
+    --text: #F1E9F8;
+    --muted: #BAAEC9;
+
+    --pink: #F3A7C9;
+    --purple: #C1A1F8;
+    --green: #D0EF79;
+    --yellow: #F5D88C;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0 auto;
+    max-width: 600px;
+    padding: 20px 16px 100px;
+    background: var(--background);
+    color: var(--text);
+    font-family: system-ui, sans-serif;
+    color-scheme: dark;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+h1 {
+    color: var(--pink);
+    font-size: 28px;
+}
+
+#sync-status {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+#current-trip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+}
+
+#current-trip h2 {
+    margin: 0 0 8px;
+    font-size: 18px;
+}
+
+#trip-clock {
+    color: var(--green);
+    font-family: monospace;
+}
+
+nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 600px;
+    display: flex;
+    gap: 8px;
+    padding: 12px;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+}
+
+button {
+    flex: 1;
+    padding: 12px;
+    background: var(--background);
+    color: var(--purple);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font: inherit;
+    cursor: pointer;
+}
+
+nav button:last-child {
+    background: var(--pink);
+    color: var(--background);
+    font-weight: bold;
+}
