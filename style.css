@@ -354,3 +354,89 @@ nav button:first-child {
 button:active {
     transform: translateY(2px);
 }
+
+.logo-mark {
+    font-variant-emoji: text;
+    color: var(--pink);
+}
+
+header h1 {
+    margin: 8px 0 18px;
+    font-size: 30px;
+}
+
+#sync-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--yellow);
+}
+
+#sync-status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    background: currentColor;
+    border-radius: 50%;
+}
+
+#sync-status.online {
+    color: var(--purple);
+}
+
+#current-trip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+#current-trip h2 {
+    margin: 0;
+    font-size: 15px;
+}
+
+#trip-clock {
+    white-space: nowrap;
+    font-size: 13px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    margin: 22px 0 10px;
+}
+
+.section-heading::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    background: currentColor;
+    border-radius: 50%;
+}
+
+.section-heading span {
+    margin-left: auto;
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+.pink { color: var(--pink); }
+.yellow { color: var(--yellow); }
+.green { color: var(--green); }
+.purple { color: var(--purple); }
+.muted { color: var(--muted); }
+
+.spot-card {
+    padding: 14px;
+}
+
+.spot-card h3 {
+    font-size: 19px;
+}
+
+#import-status {
+    color: var(--green);
+}
