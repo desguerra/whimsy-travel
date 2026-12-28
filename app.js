@@ -168,13 +168,19 @@ function renderSpots() {
             </div>
 
             <div class="spot-actions">
-                <button>↗ Maps</button>
+                <button data-action="maps"
+                        data-id="${encodeURIComponent(spot.row_id)}">
+                    ↗ Maps
+                </button>
                 <button data-action="visited"
                         data-id="${encodeURIComponent(spot.row_id)}"
                         class="${spot.visited ? "visited" : ""}">
                     ${spot.visited ? "✓ Visited" : "Mark visited"}
                 </button>
-                <button>Edit</button>
+                <button data-action="edit"
+                        data-id="${encodeURIComponent(spot.row_id)}">
+                    Edit
+                </button>
             </div>
         </article>
     `).join("");
@@ -198,7 +204,17 @@ document.getElementById("spot-list")
         if (!spot) return;
 
         const action = button.dataset.action;
-
+        
+        if (action === "edit") {
+            openSpotForm(spot);
+            return;
+        }
+        
+        if (action === "maps") {
+            openMaps(spot);
+            return;
+        }
+        
         if (action === "favorite") {
             spot.favorite = !spot.favorite;
         }
@@ -212,14 +228,55 @@ document.getElementById("spot-list")
         
     });
     
+function openMaps(spot) {
+    const saved = spot.maps_url?.trim();
+
+    const url = saved && /^https?:\/\//i.test(saved)
+        ? saved
+        : "https://maps.apple.com/?q=" +
+          encodeURIComponent(`${spot.name} ${spot.area}`);
+
+    window.open(url, "_blank", "noopener,noreferrer");
+}
+    
 setInterval(renderSpots, 60000);
 
 const spotDialog = document.getElementById("spot-dialog");
 const spotForm = document.getElementById("spot-form");
+const deleteButton = document.getElementById("delete-spot");
+
+let editingId = null;
+
+function openSpotForm(spot = null) {
+    spotForm.reset();
+
+    editingId = spot ? spot.row_id : null;
+
+    document.getElementById("form-title").textContent =
+        spot ? "Edit spot" : "Add spot";
+
+    deleteButton.hidden = !spot;
+
+    if (spot) {
+        const values = {
+            ...spot,
+            tags: spot.tags.join(", "),
+            open: spot.hours.split(/[–-]/)[0] || "",
+            close: spot.hours.split(/[–-]/)[1] || ""
+        };
+
+        for (const [key, value] of Object.entries(values)) {
+            const field = spotForm.elements.namedItem(key);
+
+            if (field) field.value = value ?? "";
+        }
+    }
+
+    spotDialog.showModal();
+}
 
 document.getElementById("add-spot").onclick = () => {
-    spotForm.reset();
-    spotDialog.showModal();
+    openSpotForm();
 };
 
 document.getElementById("cancel-spot").onclick = () => {
@@ -229,15 +286,20 @@ document.getElementById("cancel-spot").onclick = () => {
 spotForm.addEventListener("submit", event => {
     event.preventDefault();
 
-    const fields = Object.fromEntries(
-        new FormData(spotForm)
+    const fields = Object.fromEntries(new FormData(spotForm));
+
+    if (!fields.name.trim()) return;
+
+    const existing = spots.find(
+        spot => spot.row_id === editingId
     );
 
-    const newSpot = {
-        row_id: crypto.randomUUID(),
+    const updatedSpot = {
+        ...existing,
+        row_id: editingId ?? crypto.randomUUID(),
         name: fields.name.trim(),
         area: fields.area.trim(),
-        maps_url: fields.maps_url,
+        maps_url: fields.maps_url.trim(),
         tags: fields.tags.split(",")
             .map(tag => tag.trim())
             .filter(Boolean),
@@ -248,12 +310,29 @@ spotForm.addEventListener("submit", event => {
         card: fields.card,
         tap_to_pay: fields.tap_to_pay,
         notes: fields.notes,
-        favorite: false,
-        visited: false
+        favorite: existing?.favorite ?? false,
+        visited: existing?.visited ?? false
     };
 
-    spots.push(newSpot);
+    if (editingId) {
+        spots = spots.map(spot =>
+            spot.row_id === editingId ? updatedSpot : spot
+        );
+    } else {
+        spots.push(updatedSpot);
+    }
+
     saveSpots();
     renderSpots();
     spotDialog.close();
 });
+
+deleteButton.onclick = () => {
+    if (!editingId || !confirm("Delete this spot?")) return;
+
+    spots = spots.filter(spot => spot.row_id !== editingId);
+
+    saveSpots();
+    renderSpots();
+    spotDialog.close();
+};
