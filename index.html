@@ -29,9 +29,82 @@
         <button>Spots</button>
         <button>Plans</button>
         <button>Trips</button>
-        <button>+ Add</button>
+        <button id="add-spot">+ Add</button>
     </nav>
     
+    <dialog id="spot-dialog">
+        <form id="spot-form">
+            <h2>Add spot</h2>
+    
+            <label>Maps link
+                <input name="maps_url" type="url"
+                       placeholder="Paste Apple or Google Maps link">
+            </label>
+    
+            <label>Name
+                <input name="name" required>
+            </label>
+    
+            <label>Area
+                <input name="area">
+            </label>
+    
+            <label>Tags
+                <input name="tags"
+                       placeholder="Food, Cafe, Shopping">
+            </label>
+    
+            <div class="form-row">
+                <label>Opens
+                    <input name="open" type="time">
+                </label>
+    
+                <label>Closes
+                    <input name="close" type="time">
+                </label>
+            </div>
+    
+            <div class="form-row">
+                <label>Cash
+                    <select name="cash">
+                        <option value="U">❔</option>
+                        <option value="Y">✅</option>
+                        <option value="N">❌</option>
+                    </select>
+                </label>
+    
+                <label>Card
+                    <select name="card">
+                        <option value="U">❔</option>
+                        <option value="Y">✅</option>
+                        <option value="N">❌</option>
+                    </select>
+                </label>
+    
+                <label>Tap to pay
+                    <select name="tap_to_pay">
+                        <option value="U">❔</option>
+                        <option value="Y">✅</option>
+                        <option value="N">❌</option>
+                    </select>
+                </label>
+            </div>
+    
+            <label>Notes
+                <textarea name="notes" rows="3"></textarea>
+            </label>
+    
+            <div class="form-row">
+                <button type="button" id="cancel-spot">
+                    Cancel
+                </button>
+                <button type="submit" class="primary">
+                    Save spot
+                </button>
+            </div>
+        </form>
+    </dialog>
+
     <script src="app.js"></script>
     
 </body>
