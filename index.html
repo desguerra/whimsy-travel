@@ -22,6 +22,31 @@
 
     <main id="spots-page">
         <h2>Spots</h2>
+        <section id="filters">
+            <input id="search" type="search"
+                   placeholder="⌕ Search spots...">
+        
+            <div class="filter-row">
+                <select id="area-filter">
+                    <option value="">All areas</option>
+                </select>
+        
+                <select id="status-filter">
+                    <option value="">Any hours</option>
+                    <option value="open">Open now</option>
+                    <option value="soon">Closing soon</option>
+                    <option value="closed">Closed</option>
+                </select>
+        
+                <select id="visit-filter">
+                    <option value="">All visits</option>
+                    <option value="unvisited" selected>Not visited</option>
+                    <option value="visited">Visited</option>
+                </select>
+            </div>
+        
+            <div id="tag-filters"></div>
+        </section>
         <div id="spot-list"></div>
     </main>
 
