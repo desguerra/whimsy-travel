@@ -124,7 +124,94 @@ function priority(spot) {
     return 4;
 }
 
+const selectedTags = new Set();
+
+function tagColor(tag) {
+    const colors = {
+        food: "tag-food",
+        shopping: "tag-shopping",
+        cafe: "tag-cafe",
+        sightseeing: "tag-sightseeing"
+    };
+
+    return colors[tag.toLowerCase()] || "";
+}
+
+function renderFilters() {
+    const areaFilter = document.getElementById("area-filter");
+    const previousArea = areaFilter.value;
+
+    const areas = [...new Set(
+        spots.map(spot => spot.area).filter(Boolean)
+    )].sort();
+
+    areaFilter.replaceChildren(
+        new Option("All areas", ""),
+        ...areas.map(area => new Option(area, area))
+    );
+
+    areaFilter.value = areas.includes(previousArea)
+        ? previousArea : "";
+
+    const tags = [...new Set([
+        "Food", "Shopping", "Cafe", "Sightseeing",
+        ...spots.flatMap(spot => spot.tags)
+    ])];
+
+    const container = document.getElementById("tag-filters");
+    container.replaceChildren();
+
+    tags.forEach(tag => {
+        const button = document.createElement("button");
+
+        button.textContent = tag;
+        button.className = `filter-tag ${tagColor(tag)}`;
+
+        button.classList.toggle(
+            "active", selectedTags.has(tag)
+        );
+
+        button.onclick = () => {
+            if (selectedTags.has(tag)) {
+                selectedTags.delete(tag);
+            } else {
+                selectedTags.add(tag);
+            }
+
+            renderSpots();
+        };
+
+        container.appendChild(button);
+    });
+}
+
+function matchesFilters(spot) {
+    const query = document.getElementById("search")
+        .value.toLowerCase();
+
+    const area = document.getElementById("area-filter").value;
+    const status = document.getElementById("status-filter").value;
+    const visit = document.getElementById("visit-filter").value;
+
+    const text = [
+        spot.name, spot.area, spot.notes, ...spot.tags
+    ].join(" ").toLowerCase();
+
+    return text.includes(query)
+        && (!area || spot.area === area)
+        && (!status
+            || status === "open" && spot.isOpen
+            || status === "soon" && spot.closingSoon
+            || status === "closed" && spot.status === "Closed")
+        && (!visit
+            || visit === "visited" && spot.visited
+            || visit === "unvisited" && !spot.visited)
+        && (!selectedTags.size
+            || spot.tags.some(tag => selectedTags.has(tag)));
+}
+
 function renderSpots() {
+    renderFilters();
     const list = document.getElementById("spot-list");
 
     const sortedSpots = spots.map(spot => ({
@@ -132,7 +219,7 @@ function renderSpots() {
         ...getSpotStatus(spot)
     })).sort((a, b) => priority(a) - priority(b));
     
-    list.innerHTML = sortedSpots.map(spot => `
+    list.innerHTML = sortedSpots.filter(matchesFilters).map(spot => `
         <article class="spot-card
             ${spot.closingSoon ? "closing-soon" : ""}">
 
@@ -155,7 +242,9 @@ function renderSpots() {
 
             <div class="tags">
                 ${spot.tags.map(tag => `
-                    <span class="tag">${escapeHTML(tag)}</span>
+                    <span class="tag ${tagColor(tag)}">
+                        ${escapeHTML(tag)}
+                    </span>
                 `).join("")}
             </div>
 
@@ -336,3 +425,11 @@ deleteButton.onclick = () => {
     renderSpots();
     spotDialog.close();
 };
+
+document.getElementById("search")
+    .addEventListener("input", renderSpots);
+
+document.querySelectorAll("#filters select")
+    .forEach(select => {
+        select.addEventListener("change", renderSpots);
+    });
