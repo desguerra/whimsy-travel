@@ -173,3 +173,12 @@ nav button:last-child {
 .spot-actions button {
     font-size: 12px;
 }
+
+.tag {
+    background: #38294D;
+    color: var(--purple);
+}
+
+.spot-card:not(.closing-soon) .status {
+    color: var(--green);
+}
