@@ -278,28 +278,27 @@ function renderSpots() {
         {
             title: "Closing soon",
             color: "pink",
-            match: s => !s.visited && s.closingSoon
+            match: s => s.closingSoon
         },
         {
             title: "Favorites",
             color: "yellow",
-            match: s => !s.visited && !s.closingSoon && s.favorite
+            match: s => !s.closingSoon && s.favorite
         },
         {
             title: "Open now",
             color: "green",
-            match: s => !s.visited && !s.closingSoon &&
-                !s.favorite && s.isOpen
+            match: s => !s.closingSoon && !s.favorite && s.isOpen
         },
         {
-            title: "Other spots",
-            color: "purple",
-            match: s => !s.visited && !s.favorite && !s.isOpen
-        },
-        {
-            title: "Visited",
+            title: "Closed",
             color: "muted",
-            match: s => s.visited
+            match: s => !s.favorite && s.status === "Closed"
+        },
+        {
+            title: "Hours unknown",
+            color: "purple",
+            match: s => !s.favorite && s.status === "Hours unknown"
         }
     ];
     
@@ -314,7 +313,6 @@ function renderSpots() {
             <section class="spot-section">
                 <h3 class="section-heading ${section.color}">
                     ${section.title}
-                    <span>${items.length}</span>
                 </h3>
                 ${items.map(renderCard).join("")}
             </section>
@@ -537,7 +535,7 @@ function updateConnection() {
     const status = document.getElementById("sync-status");
 
     status.textContent = navigator.onLine
-        ? "Local only" : "Offline";
+        ? "Online" : "Offline";
 
     status.classList.toggle("online", navigator.onLine);
 }
@@ -546,3 +544,38 @@ window.addEventListener("online", updateConnection);
 window.addEventListener("offline", updateConnection);
 
 updateConnection();
+
+document.querySelectorAll(
+    'input:not([type]), input[type="text"], input[type="url"], input[type="search"], textarea'
+).forEach(field => {
+    const wrapper = document.createElement("span");
+    wrapper.className = "clear-field";
+
+    field.before(wrapper);
+    wrapper.appendChild(field);
+
+    if (!field.placeholder) {
+        field.placeholder = " ";
+    }
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "clear-input";
+    button.textContent = "×";
+    button.setAttribute(
+        "aria-label",
+        `Clear ${field.name || field.id || "text"}`
+    );
+
+    wrapper.appendChild(button);
+
+    button.onclick = () => {
+        field.value = "";
+
+        field.dispatchEvent(
+            new Event("input", { bubbles: true })
+        );
+
+        field.focus();
+    };
+});
