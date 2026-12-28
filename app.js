@@ -131,11 +131,26 @@ function tagColor(tag) {
         food: "tag-food",
         shopping: "tag-shopping",
         cafe: "tag-cafe",
-        sightseeing: "tag-sightseeing"
+        sightseeing: "tag-sightseeing",
+        konbini: "tag-konbini",
+        museum: "tag-museum",
+        "open late": "tag-open-late",
+        fancy: "tag-fancy"
     };
 
     return colors[tag.toLowerCase()] || "";
 }
+
+const defaultTags = [
+    "Food",
+    "Shopping",
+    "Cafe",
+    "Sightseeing",
+    "Konbini",
+    "Museum",
+    "Open late",
+    "Fancy"
+];
 
 function renderFilters() {
     const areaFilter = document.getElementById("area-filter");
@@ -153,10 +168,7 @@ function renderFilters() {
     areaFilter.value = areas.includes(previousArea)
         ? previousArea : "";
 
-    const tags = [...new Set([
-        "Food", "Shopping", "Cafe", "Sightseeing",
-        ...spots.flatMap(spot => spot.tags)
-    ])];
+    const tags = defaultTags;
 
     const container = document.getElementById("tag-filters");
     container.replaceChildren();
@@ -405,6 +417,8 @@ function openSpotForm(spot = null) {
             if (field) field.value = value ?? "";
         }
     }
+    
+    renderSpotTagPicker();
 
     spotDialog.showModal();
 }
@@ -579,3 +593,47 @@ document.querySelectorAll(
         field.focus();
     };
 });
+
+function renderSpotTagPicker() {
+    const field = spotForm.elements.namedItem("tags");
+    const container = document.getElementById("spot-tag-picker");
+
+    const selected = new Set(
+        field.value.split(",")
+            .map(tag => tag.trim())
+            .filter(Boolean)
+    );
+
+    container.replaceChildren();
+
+    defaultTags.forEach(tag => {
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = `tag-choice ${tagColor(tag)}`;
+        button.textContent = tag;
+
+        function update() {
+            const active = selected.has(tag);
+
+            button.classList.toggle("active", active);
+            button.textContent = active ? `✓ ${tag}` : tag;
+
+            button.setAttribute("aria-pressed", active);
+            field.value = [...selected].join(", ");
+        }
+
+        button.onclick = () => {
+            if (selected.has(tag)) {
+                selected.delete(tag);
+            } else {
+                selected.add(tag);
+            }
+
+            update();
+        };
+
+        update();
+        container.appendChild(button);
+    });
+}
