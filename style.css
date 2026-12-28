@@ -523,3 +523,49 @@ input::-webkit-search-cancel-button {
 .section-heading::before {
     content: none;
 }
+
+.tag-field {
+    display: grid;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+#spot-tag-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tag-choice {
+    flex: none;
+    font-size: 13px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    opacity: 0.65;
+}
+
+.tag-choice.active {
+    opacity: 1;
+    border-color: currentColor;
+}
+
+.tag-nature {
+    background: #35412B;
+    color: #D0EF79;
+}
+
+.tag-museum {
+    background: #392E4A;
+    color: #B9A3ED;
+}
+
+.tag-open-late {
+    background: #253D43;
+    color: #8FD9DD;
+}
+
+.tag-fancy {
+    background: #473328;
+    color: #F3BC9C;
+}
