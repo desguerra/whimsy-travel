@@ -1,4 +1,4 @@
-const spots = [
+const sampleSpots = [
     {
         row_id: "sample-1",
         name: "Stationery Shop",
@@ -30,6 +30,17 @@ const spots = [
         notes: "Try the curry udon."
     }
 ];
+
+let spots = JSON.parse(
+    localStorage.getItem("whimsy-spots")
+) ?? sampleSpots;
+
+function saveSpots() {
+    localStorage.setItem(
+        "whimsy-spots",
+        JSON.stringify(spots)
+    );
+}
 
 const paymentIcons = {
     Y: "✅",
@@ -89,3 +100,32 @@ function renderSpots() {
 }
 
 renderSpots();
+
+document.getElementById("spot-list")
+    .addEventListener("click", event => {
+
+        const button = event.target.closest(
+            "button[data-action]"
+        );
+
+        if (!button) return;
+
+        const spot = spots.find(
+            s => s.row_id === decodeURIComponent(button.dataset.id)
+        );
+
+        if (!spot) return;
+
+        const action = button.dataset.action;
+
+        if (action === "favorite") {
+            spot.favorite = !spot.favorite;
+        }
+
+        if (action === "visited") {
+            spot.visited = !spot.visited;
+        }
+
+        saveSpots();
+        renderSpots();
+    });
