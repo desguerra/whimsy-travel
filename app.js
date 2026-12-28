@@ -546,7 +546,7 @@ window.addEventListener("offline", updateConnection);
 updateConnection();
 
 document.querySelectorAll(
-    'input:not([type]), input[type="text"], input[type="url"], input[type="search"], textarea'
+    'input:not([type]), input[type="text"], input[type="url"], input[type="search"]'
 ).forEach(field => {
     const wrapper = document.createElement("span");
     wrapper.className = "clear-field";
