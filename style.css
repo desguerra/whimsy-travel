@@ -1033,3 +1033,7 @@ header h1 {
 #import-status:empty {
   display: none;
 }
+
+#form-title:focus {
+  outline: none;
+}
