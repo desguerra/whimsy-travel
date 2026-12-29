@@ -235,20 +235,6 @@ const defaultTags = [
 let tagsExpanded = false;
 
 function renderFilters() {
-    const areaFilter = document.getElementById("area-filter");
-    const previousArea = areaFilter.value;
-
-    const areas = [...new Set(
-        spots.map(spot => getSpotArea(spot)).filter(Boolean)
-    )].sort();
-
-    areaFilter.replaceChildren(
-        new Option("All areas", ""),
-        ...areas.map(area => new Option(area, area))
-    );
-
-    areaFilter.value = areas.includes(previousArea)
-        ? previousArea : "";
 
     const tags = defaultTags;
 
@@ -323,17 +309,18 @@ function renderFilters() {
 
 function matchesFilters(spot) {
     const query = document.getElementById("search")
-        .value.toLowerCase();
+        .value.trim().toLowerCase();
 
-    const area = document.getElementById("area-filter").value;
     const status = document.getElementById("status-filter").value;
 
     const text = [
-        spot.name, spot.area, spot.notes, ...spot.tags
+        spot.name,
+        spot.address,
+        spot.notes,
+        ...spot.tags
     ].join(" ").toLowerCase();
 
     return text.includes(query)
-        && (!area || getSpotArea(spot) === area)
         && (!status
             || status === "open" && spot.isOpen
             || status === "soon" && spot.closingSoon
