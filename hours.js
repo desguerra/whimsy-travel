@@ -97,28 +97,7 @@ function renderHoursEditor() {
 
         closed.appendChild(button);
 
-        const row = document.createElement("label");
-        row.className = "weekly-row";
-
-        const name = document.createElement("span");
-        name.textContent = day;
-
-        const input = document.createElement("input");
-        input.value = formatDayHours(hoursDraft[day]);
-
-        input.onchange = () => {
-            try {
-                hoursDraft[day] = parseDayHours(input.value);
-                renderHoursEditor();
-                onHoursChanged();
-            } catch {
-                alert("Use HH:MM–HH:MM, Closed, or 24 hours.");
-                input.value = formatDayHours(hoursDraft[day]);
-            }
-        };
-
-        row.append(name, input);
-        weekly.appendChild(row);
+        weekly.appendChild(renderWeeklyDay(day));
     });
 }
 
@@ -175,3 +154,119 @@ function updateRegularHours() {
         document.getElementById(id)
             .addEventListener("change", updateRegularHours);
     });
+    
+    function renderWeeklyDay(day) {
+    const container = document.createElement("div");
+    container.className = "weekly-day";
+
+    const hours = hoursDraft[day];
+
+    container.innerHTML = `
+        <div class="weekly-day-header">
+            <strong>${day}</strong>
+
+            <select aria-label="${day} hours">
+                <option value="unknown">Unknown</option>
+                <option value="closed">Closed</option>
+                <option value="all-day">24 hours</option>
+                <option value="custom">Custom hours</option>
+            </select>
+        </div>
+    `;
+
+    const select = container.querySelector("select");
+
+    select.value = hours === null ? "unknown"
+        : !hours.length ? "closed"
+        : formatDayHours(hours) === "24 hours"
+            ? "all-day"
+            : "custom";
+
+    select.onchange = () => {
+        switch (select.value) {
+            case "unknown":
+                hoursDraft[day] = null;
+                break;
+
+            case "closed":
+                hoursDraft[day] = [];
+                break;
+
+            case "all-day":
+                hoursDraft[day] = [["00:00", "24:00"]];
+                break;
+
+            case "custom":
+                hoursDraft[day] = [["", ""]];
+                break;
+        }
+
+        renderHoursEditor();
+        onHoursChanged();
+    };
+
+    if (select.value !== "custom") return container;
+
+    hours.forEach((range, index) => {
+        const row = document.createElement("div");
+        row.className = "shift-row";
+
+        row.innerHTML = `
+            <input type="time" required aria-label="Opens">
+            <span>–</span>
+            <input type="time" required aria-label="Closes">
+            <button type="button" aria-label="Remove shift">×</button>
+        `;
+
+        const [open, close] = row.querySelectorAll("input");
+
+        open.value = range[0];
+        close.value = range[1] === "24:00" ? "00:00" : range[1];
+
+        function updateShift() {
+            close.setCustomValidity(
+                open.value && open.value === close.value
+                    ? "Opening and closing times must differ."
+                    : ""
+            );
+
+            hoursDraft[day] = hoursDraft[day].map(
+                (item, i) => i === index
+                    ? [open.value, close.value]
+                    : item
+            );
+
+            onHoursChanged();
+        }
+
+        open.onchange = updateShift;
+        close.onchange = updateShift;
+
+        row.querySelector("button").onclick = () => {
+            const remaining = hoursDraft[day]
+                .filter((_, i) => i !== index);
+
+            hoursDraft[day] = remaining.length
+                ? remaining : null;
+
+            renderHoursEditor();
+            onHoursChanged();
+        };
+
+        container.appendChild(row);
+    });
+
+    const addShift = document.createElement("button");
+    addShift.type = "button";
+    addShift.className = "add-shift";
+    addShift.textContent = "+ Add shift";
+
+    addShift.onclick = () => {
+        hoursDraft[day] = [...hoursDraft[day], ["", ""]];
+        renderHoursEditor();
+    };
+
+    container.appendChild(addShift);
+
+    return container;
+}
