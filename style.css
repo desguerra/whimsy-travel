@@ -1348,3 +1348,15 @@ header h1 {
   line-height: 1.5;
   margin: 12px 0;
 }
+
+.hours-filter-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+}
+
+.hours-filter-row select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
