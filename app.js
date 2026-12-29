@@ -283,7 +283,10 @@ function renderSpots() {
     const sortedSpots = spots.map(spot => ({
         ...spot,
         ...getSpotStatus(spot)
-    })).sort((a, b) => priority(a) - priority(b));
+    })).sort((a, b) =>
+        Number(b.favorite) - Number(a.favorite) ||
+        Number(a.visited) - Number(b.visited)
+    );
     
     const renderCard = spot => `
         <article class="spot-card
@@ -349,29 +352,24 @@ function renderSpots() {
             match: s => s.closingSoon
         },
         {
-            title: "Favorites",
-            color: "yellow",
-            match: s => !s.closingSoon && s.favorite
-        },
-        {
             title: "Open now",
             color: "green",
-            match: s => !s.closingSoon && !s.favorite && s.isOpen
+            match: s => s.isOpen && !s.closingSoon
         },
         {
             title: "Opening soon",
             color: "blue",
-            match: s => !s.favorite && s.openingSoon
+            match: s => s.openingSoon
         },
         {
             title: "Closed",
             color: "muted",
-            match: s => !s.favorite && s.status === "Closed"
+            match: s => s.status === "Closed"
         },
         {
             title: "Hours unknown",
             color: "purple",
-            match: s => !s.favorite && s.status === "Hours unknown"
+            match: s => s.status === "Hours unknown"
         }
     ];
     
