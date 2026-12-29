@@ -47,7 +47,7 @@ const sampleSpots = [
         tap_to_pay: "Y",
         favorite: true,
         visited: false,
-        notes: "Mega store for all needs and wants"
+        notes: "Convenience store"
     }
 ];
 
