@@ -1,33 +1,31 @@
 const sampleSpots = [
     {
+        maps_url: "https://maps.apple/p/88kqmznxPSm0~o",
         row_id: "sample-1",
-        name: "Stationery Shop",
-        area: "Ginza",
-        hours: "10:00–17:00",
-        status: "Closes in 30 min",
-        closingSoon: true,
-        tags: ["Shopping"],
+        name: "Cafe&Meal MUJI Tokyo Ariake",
+        address: "1-7, Ariake 2-Chōme, Koto, Tokyo, Japan 135-0063",
+        hours: "10:00–18:00",
+        tags: ["Food","Cafe"],
         cash: "Y",
         card: "Y",
-        tap_to_pay: "U",
+        tap_to_pay: "Y",
         favorite: true,
         visited: false,
-        notes: "Look for fountain pens!"
+        notes: "Yummy traditional Japanese brekkie!"
     },
     {
+        maps_url: "https://maps.apple/p/noWpEbwLbjWcwT",
         row_id: "sample-2",
-        name: "Little Udon Shop",
-        area: "Shinjuku",
-        hours: "11:00–21:00",
-        status: "Open until 21:00",
-        closingSoon: false,
-        tags: ["Food"],
-        cash: "Y",
-        card: "N",
-        tap_to_pay: "N",
-        favorite: true,
+        name: "Mega Don Quijote Shibuya Main Shop",
+        address: "28-6, Udagawacho, Shibuya, Tokyo, Japan 150-0042",
+        hours: "00:00–00:00",
+        tags: ["Shopping","Open Late"],
+        cash: "U",
+        card: "Y",
+        tap_to_pay: "Y",
+        favorite: false,
         visited: false,
-        notes: "Try the curry udon."
+        notes: "Mega store for all needs and wants"
     }
 ];
 
@@ -503,7 +501,9 @@ function openMaps(spot) {
     const url = saved && /^https?:\/\//i.test(saved)
         ? saved
         : "https://maps.apple.com/?q=" +
-          encodeURIComponent(`${spot.name} ${spot.area}`);
+          encodeURIComponent(
+              `${spot.name} ${spot.address || ""}`
+          );
 
     window.open(url, "_blank", "noopener,noreferrer");
 }
@@ -817,7 +817,7 @@ filterButton.onclick = () => {
 };
 
 function shortAddress(spot) {
-    if (!spot.address) return spot.area || "";
+    if (!spot.address?.trim()) return "Address not set";
 
     const parts = spot.address.split(",")
         .map(part => part.trim())
