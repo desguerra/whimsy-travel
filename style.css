@@ -1360,3 +1360,10 @@ header h1 {
   min-width: 0;
   box-sizing: border-box;
 }
+
+#status-filter {
+  width: 100%;
+  grid-column: 1 / -1;
+  min-width: 0;
+  box-sizing: border-box;
+}
