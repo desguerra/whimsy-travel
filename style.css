@@ -776,3 +776,30 @@ header h1 {
 .spot-card .status.opening {
     color: #A4C9F5;
 }
+
+.spot-actions {
+    justify-content: flex-end;
+    gap: 4px;
+    border-top: none;
+    padding-top: 0;
+    margin-top: 4px;
+}
+
+.spot-actions button {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    min-height: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+}
+
+.spot-actions button.visited {
+    background: transparent;
+    color: var(--green);
+    border: none;
+}
