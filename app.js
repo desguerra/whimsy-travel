@@ -570,12 +570,37 @@ setInterval(renderSpots, 60000);
 
 const spotDialog = document.getElementById("spot-dialog");
 const spotForm = document.getElementById("spot-form");
+const nameInput = spotForm.elements.namedItem("name");
+const nameError = document.getElementById("name-error");
+
+nameInput.addEventListener("invalid", event => {
+  event.preventDefault();
+
+  nameInput.classList.add("invalid");
+  nameInput.setAttribute("aria-invalid", "true");
+  nameError.hidden = false;
+
+  nameInput.scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+});
+
+nameInput.addEventListener("input", () => {
+  nameInput.classList.remove("invalid");
+  nameInput.removeAttribute("aria-invalid");
+  nameError.hidden = true;
+});
 const deleteButton = document.getElementById("delete-spot");
 
 let editingId = null;
 
 function openSpotForm(spot = null) {
     spotForm.reset();
+    
+    nameInput.classList.remove("invalid");
+    nameInput.removeAttribute("aria-invalid");
+    nameError.hidden = true;
 
     editingId = spot ? spot.row_id : null;
 
