@@ -81,45 +81,95 @@ function toMinutes(time) {
 }
 
 function getSpotStatus(spot) {
-    const [open, close] = spot.hours.split(/[–-]/);
+    const schedule = normalizeHours(spot.hours);
 
-    if (!open || !close) {
-        return {
-            status: "Hours unknown",
-            closingSoon: false,
-            isOpen: false
-        };
+    const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: currentTrip.timezone,
+        weekday: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23"
+    }).formatToParts(new Date());
+
+    const time = Object.fromEntries(
+        parts.map(p => [p.type, p.value])
+    );
+
+    const day = WEEK_DAYS.indexOf(time.weekday.toLowerCase());
+    const now = Number(time.hour) * 60 + Number(time.minute);
+    const todayHours = formatDayHours(schedule[WEEK_DAYS[day]]);
+
+    const intervals = [];
+
+    // Include yesterday's overnight hours and upcoming days.
+    for (let offset = -1; offset <= 7; offset++) {
+        const key = WEEK_DAYS[(day + offset + 7) % 7];
+
+        for (const [open, close] of schedule[key] || []) {
+            const start = toMinutes(open);
+            let end = toMinutes(close);
+
+            if (end < start) end += 1440;
+
+            intervals.push([
+                start + offset * 1440,
+                end + offset * 1440
+            ]);
+        }
     }
 
-    const now = toMinutes(getTripTime());
-    const start = toMinutes(open);
-    const end = toMinutes(close);
+    intervals.sort((a, b) => a[0] - b[0]);
 
-    const isOpen = end < start
-        ? now >= start || now < end
-        : now >= start && now < end;
+    // Combine continuous opening periods.
+    const merged = [];
 
-    const remaining = (end - now + 1440) % 1440;
-    const closingSoon = isOpen && remaining <= 60;
-    
-    const untilOpen = (start - now + 1440) % 1440;
+    for (const range of intervals) {
+        const last = merged[merged.length - 1];
 
-    const openingSoon = !isOpen &&
-        untilOpen > 0 && untilOpen <= 60;
+        if (last && range[0] <= last[1]) {
+            last[1] = Math.max(last[1], range[1]);
+        } else {
+            merged.push([...range]);
+        }
+    }
+
+    const active = merged.find(
+        ([start, end]) => now >= start && now < end
+    );
+
+    const next = merged.find(([start]) => start > now);
+
+    const isOpen = !!active;
+    const alwaysOpen = isOpen && active[1] >= 7 * 1440;
+
+    const remaining = isOpen && !alwaysOpen
+        ? active[1] - now : null;
+
+    const unknown = schedule[WEEK_DAYS[day]] === null;
+
+    const untilOpen = !isOpen && !unknown && next
+        ? next[0] - now : null;
+
+    const closingSoon =
+        remaining !== null && remaining <= 60;
+
+    const openingSoon =
+        untilOpen !== null && untilOpen <= 60;
 
     return {
+        todayHours,
         isOpen,
         closingSoon,
         openingSoon,
-        status: closingSoon
-            ? `Closes in ${remaining} min`
-            : isOpen
-                ? `Open until ${close}`
-                : openingSoon
-                    ? `Opens in ${untilOpen} min`
-                    : "Closed",
-        minutesUntilClose: isOpen ? remaining : null,
-        minutesUntilOpen: !isOpen ? untilOpen : null,
+        minutesUntilClose: remaining,
+        minutesUntilOpen: untilOpen,
+
+        status: alwaysOpen ? "Open 24 hours"
+            : closingSoon ? `Closes in ${remaining} min`
+            : isOpen ? "Open now"
+            : openingSoon ? `Opens in ${untilOpen} min`
+            : unknown ? "Hours unknown"
+            : "Closed"
     };
 }
 
@@ -530,8 +580,6 @@ function openSpotForm(spot = null) {
         const values = {
             ...spot,
             tags: spot.tags.join(", "),
-            open: spot.hours.split(/[–-]/)[0] || "",
-            close: spot.hours.split(/[–-]/)[1] || ""
         };
 
         for (const [key, value] of Object.entries(values)) {
@@ -540,6 +588,8 @@ function openSpotForm(spot = null) {
             if (field) field.value = value ?? "";
         }
     }
+    
+    loadHoursEditor(spot?.hours);
     
     updateLateTag();
 
@@ -573,9 +623,7 @@ spotForm.addEventListener("submit", event => {
         tags: fields.tags.split(",")
             .map(tag => tag.trim())
             .filter(Boolean),
-        hours: fields.open && fields.close
-            ? `${fields.open}–${fields.close}`
-            : "",
+        hours: hoursDraft,
         cash: fields.cash,
         card: fields.card,
         tap_to_pay: fields.tap_to_pay,
@@ -761,43 +809,31 @@ function renderSpotTagPicker() {
 }
 
 function updateLateTag() {
-    const fields = spotForm.elements;
+    const days = Object.values(hoursDraft);
 
-    const hours = fields.namedItem("hours")?.value ||
-        `${fields.namedItem("open")?.value || ""}–${fields.namedItem("close")?.value || ""}`;
-
-    const field = fields.namedItem("tags");
-
-    const tags = new Set(
-        field.value.split(",")
-            .map(t => t.trim())
-            .filter(Boolean)
+    const isLate = days.some(day =>
+        day?.some(([open, close]) =>
+            toMinutes(close) > 1320 ||
+            toMinutes(close) < toMinutes(open)
+        )
     );
 
-    const ranges = [...hours.matchAll(
-        /(\d{2}:\d{2})\s*[–—-]\s*(\d{2}:\d{2})/g
-    )];
+    const field = spotForm.elements.namedItem("tags");
+    const tags = new Set(
+        field.value.split(",").map(t => t.trim()).filter(Boolean)
+    );
 
-    const allDay = /24 hours/i.test(hours);
-
-    if (ranges.length || allDay) {
-        const isLate = allDay || ranges.some(range => {
-            const open = toMinutes(range[1]);
-            const close = toMinutes(range[2]);
-
-            return close > 1320 || close < open;
-        });
-
-        if (isLate) {
-            tags.add("Open late");
-        } else {
-            tags.delete("Open late");
-        }
+    if (isLate) {
+        tags.add("Open late");
+    } else if (days.some(day => day !== null)) {
+        tags.delete("Open late");
     }
 
     field.value = [...tags].join(", ");
     renderSpotTagPicker();
 }
+
+onHoursChanged = updateLateTag;
 
 spotForm.querySelectorAll(
     'input[type="time"], [name="hours"]'
