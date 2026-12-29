@@ -266,7 +266,9 @@ function matchesFilters(spot) {
         && (!status
             || status === "open" && spot.isOpen
             || status === "soon" && spot.closingSoon
-            || status === "closed" && spot.status === "Closed")
+            || status === "opening" && spot.openingSoon
+            || status === "closed" && spot.status === "Closed"
+            || status === "unknown" && spot.status === "Hours unknown")
         && (!visit
             || visit === "visited" && spot.visited
             || visit === "unvisited" && !spot.visited)
@@ -314,7 +316,7 @@ function renderSpots() {
                 `).join("")}
             </div>
 
-            <p class="notes">${escapeHTML(spot.notes)}</p>
+            <p class="notes">${escapeHTML(shortAddress(spot))}</p>
 
             <div class="payments">
                 <span>Cash ${paymentIcons[spot.cash]}</span>
@@ -752,3 +754,24 @@ filterButton.onclick = () => {
         "aria-expanded", !filterPanel.hidden
     );
 };
+
+function shortAddress(spot) {
+    if (!spot.address) return spot.area || "";
+
+    const parts = spot.address.split(",")
+        .map(part => part.trim())
+        .filter(Boolean);
+
+    const japanIndex = parts.findIndex(part =>
+        /^Japan\b/i.test(part)
+    );
+
+    if (japanIndex >= 0) {
+        return parts.slice(
+            Math.max(0, japanIndex - 3),
+            japanIndex
+        ).join(", ");
+    }
+
+    return spot.address;
+}
