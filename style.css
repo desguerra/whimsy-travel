@@ -803,3 +803,24 @@ header h1 {
     color: var(--green);
     border: none;
 }
+
+.location,
+.spot-hours {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 13px;
+    margin: 4px 0;
+}
+
+.location svg,
+.spot-hours svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+}
+
+.spot-hours {
+    margin-bottom: 12px;
+}
