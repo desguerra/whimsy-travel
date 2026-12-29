@@ -1102,3 +1102,45 @@ header h1 {
   top: 0;
   z-index: 10;
 }
+
+.spot-card {
+  cursor: pointer;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    padding 180ms ease;
+}
+
+.spot-card:not(.is-focused) {
+  padding: 12px 14px;
+}
+
+.spot-card:not(.is-focused) h3 {
+  font-size: 17px;
+  margin: 6px 0;
+}
+
+.spot-card:not(.is-focused) .location,
+.spot-card:not(.is-focused) .spot-hours {
+  font-size: 12px;
+  margin: 4px 0;
+}
+
+.spot-card:not(.is-focused) .notes,
+.spot-card:not(.is-focused) .payments,
+.spot-card:not(.is-focused) .spot-actions {
+  display: none;
+}
+
+.spot-card:not(.is-focused) .tags {
+  margin: 8px 0 0;
+}
+
+.spot-card:not(.is-focused) .tag {
+  font-size: 11px;
+  padding: 3px 7px;
+}
+
+.spot-card.is-focused {
+  border-color: #C1A1F8;
+}
