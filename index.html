@@ -84,8 +84,14 @@
                 </label>
                 <small id="import-status"></small>
     
-                <label>Name
-                    <input name="name" required>
+                <label>
+                    <span>Name <span class="required-mark">*</span></span>
+                    <input name="name" required
+                           placeholder="Somewhere lovely..."
+                           aria-describedby="name-error">
+                    <small class="field-error" id="name-error" hidden>
+                        Every spot needs a name!
+                    </small>
                 </label>
     
                 <label>Address
