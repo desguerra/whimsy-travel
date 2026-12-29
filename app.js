@@ -41,7 +41,7 @@ const sampleSpots = [
         name: "Lawson",
         address: "8-3, Nishishinjuku 3-Chōme, Shinjuku, Tokyo, Japan 160-0023",
         hours: "24 hours",
-        tags: ["Konbini","Shopping","Open Late"],
+        tags: ["Konbini","Food","Shopping","Open Late"],
         cash: "U",
         card: "Y",
         tap_to_pay: "Y",
@@ -443,6 +443,20 @@ function renderSpots() {
                     ${escapeHTML(spot.todayHours || spot.hours || "Hours unknown")}
                 </span>
             </p>
+            
+            <p class="compact-info">
+                ${spotIcon("maps")}
+            
+                <span class="compact-location">
+                    ${escapeHTML(compactAddress(spot))}
+                </span>
+            
+                <span class="compact-dot">·</span>
+            
+                <span class="compact-hours">
+                    ${escapeHTML(spot.todayHours || "Hours unknown")}
+                </span>
+            </p>
 
             <div class="tags">
                 ${spot.tags.map(tag => `
@@ -556,17 +570,13 @@ document.getElementById("spot-list")
         if (!card) return;
         if (event.target.closest("button, a")) return;
 
-        focusedSpotId = card.classList.contains("is-focused")
-            ? null
-            : card.dataset.spotId;
+        focusSpot(
+            card.classList.contains("is-focused")
+                ? null
+                : card
+        );
 
-        document.querySelectorAll(".spot-card")
-            .forEach(item => {
-                item.classList.toggle(
-                    "is-focused",
-                    item.dataset.spotId === focusedSpotId
-                );
-            });
+        ignoreFocusScrollUntil = performance.now() + 1000;
     });
 
 renderSpots();
@@ -964,9 +974,119 @@ function shortAddress(spot) {
     return spot.address;
 }
 
+function compactAddress(spot) {
+    if (!spot.address) {
+        return spot.area || "Address not set";
+    }
+
+    const parts = spot.address
+        .split(",")
+        .map(part => part.trim()
+            .replace(/〒?\d{3}-\d{4}/g, "")
+            .trim())
+        .filter(Boolean);
+
+    const regionIndex = parts.findIndex(part =>
+        /^(Tokyo|Osaka|Kyoto|Kanagawa|Chiba|Saitama|Hokkaido)( Prefecture| Metropolis)?$/i
+            .test(part)
+    );
+
+    const ward = parts.find(part =>
+        / (City|Ward)$|-ku$/i.test(part)
+    );
+
+    if (regionIndex !== -1) {
+        const region = parts[regionIndex]
+            .replace(/ Prefecture| Metropolis/i, "");
+
+        const district = ward ||
+            parts[regionIndex - 1];
+
+        if (district && district !== region &&
+            !/\d|Japan/i.test(district)) {
+            return `${district.replace(/ (City|Ward)$|-ku$/i, "")}, ${region}`;
+        }
+
+        return region;
+    }
+
+    return shortAddress(spot);
+}
+
 function getSpotArea(spot) {
     return shortAddress(spot)
         .split(",")[0]
         .trim()
         .replace(/\s+\d+\s*[-–]?\s*ch[oō]me.*$/i, "");
 }
+
+let ignoreFocusScrollUntil = 0;
+
+function focusSpot(card) {
+    const newId = card?.dataset.spotId ?? null;
+
+    if (focusedSpotId === newId) return;
+
+    const previousTop = card?.getBoundingClientRect().top;
+
+    focusedSpotId = newId;
+    ignoreFocusScrollUntil = performance.now() + 350;
+
+    document.querySelectorAll(".spot-card")
+        .forEach(item => {
+            item.classList.toggle(
+                "is-focused",
+                item.dataset.spotId === focusedSpotId
+            );
+        });
+
+    if (card) {
+        const newTop = card.getBoundingClientRect().top;
+
+        window.scrollBy({
+            top: newTop - previousTop,
+            behavior: "instant"
+        });
+    }
+}
+
+let focusScrollTimer;
+
+window.addEventListener("scroll", () => {
+    clearTimeout(focusScrollTimer);
+
+    if (performance.now() < ignoreFocusScrollUntil) return;
+
+    focusScrollTimer = setTimeout(() => {
+        if (performance.now() < ignoreFocusScrollUntil) return;
+        if (document.querySelector("dialog[open]")) return;
+
+        const focusPoint = window.innerHeight * 0.45;
+
+        let closestCard = null;
+        let closestDistance = Infinity;
+
+        document.querySelectorAll(".spot-card")
+            .forEach(card => {
+                const rect = card.getBoundingClientRect();
+
+                if (rect.bottom <= 0 ||
+                    rect.top >= window.innerHeight) return;
+
+                const distance = Math.max(
+                    rect.top - focusPoint,
+                    focusPoint - rect.bottom,
+                    0
+                );
+
+                if (distance < closestDistance) {
+                    closestCard = card;
+                    closestDistance = distance;
+                }
+            });
+
+        if (closestCard) focusSpot(closestCard);
+
+    }, 180);
+
+}, { passive: true });
