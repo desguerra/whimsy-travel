@@ -876,3 +876,50 @@ header h1 {
     font-size: 13px;
     cursor: pointer;
 }
+
+.weekly-day {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.weekly-day-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    text-transform: capitalize;
+    font-size: 13px;
+}
+
+.weekly-day-header select {
+    width: auto;
+    font-size: 13px;
+}
+
+.shift-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.shift-row input {
+    flex: 1;
+    min-width: 0;
+}
+
+.shift-row button {
+    flex: none;
+    background: transparent;
+    border: none;
+    padding: 6px;
+    color: var(--muted);
+}
+
+.add-shift {
+    background: transparent;
+    border: none;
+    color: var(--purple);
+    padding: 8px 0 0;
+    font-size: 12px;
+}
