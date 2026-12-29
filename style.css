@@ -824,3 +824,55 @@ header h1 {
 .spot-hours {
     margin-bottom: 12px;
 }
+
+.hours-editor {
+    display: grid;
+    gap: 12px;
+}
+
+.hours-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.hours-toggle input {
+    width: auto;
+    accent-color: var(--purple);
+}
+
+#regular-hours[hidden] {
+    display: none;
+}
+
+#closed-days {
+    display: flex;
+    gap: 4px;
+}
+
+.day-chip {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 2px;
+    font-size: 11px;
+    text-transform: capitalize;
+}
+
+.day-chip.active {
+    background: var(--pink);
+    color: var(--background);
+}
+
+.weekly-row {
+    display: grid;
+    grid-template-columns: 35px 1fr;
+    align-items: center;
+    margin-top: 8px;
+    text-transform: capitalize;
+}
+
+.hours-editor summary {
+    color: var(--purple);
+    font-size: 13px;
+    cursor: pointer;
+}
