@@ -18,7 +18,7 @@ const sampleSpots = [
         row_id: "sample-2",
         name: "Mega Don Quijote Shibuya Main Shop",
         address: "28-6, Udagawacho, Shibuya, Tokyo, Japan 150-0042",
-        hours: "00:00–00:00",
+        hours: "24 hours",
         tags: ["Shopping","Open Late"],
         cash: "U",
         card: "Y",
