@@ -1066,3 +1066,27 @@ header h1 {
   background: var(--background);
   padding: 10px 0;
 }
+
+.spot-section-heading {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--background);
+  padding: 10px 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.spot-section-heading .section-heading {
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.spot-section-heading::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+  opacity: 0.6;
+}
