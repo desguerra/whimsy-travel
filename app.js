@@ -55,6 +55,16 @@ let spots = JSON.parse(
     localStorage.getItem("whimsy-spots")
 ) ?? sampleSpots;
 
+spots = spots.map(spot => ({
+    ...spot,
+    trip_id: spot.trip_id || trips[0].trip_id
+}));
+
+localStorage.setItem(
+    "whimsy-spots",
+    JSON.stringify(spots)
+);
+
 function saveSpots() {
     localStorage.setItem(
         "whimsy-spots",
@@ -73,12 +83,6 @@ function escapeHTML(value) {
     element.textContent = value;
     return element.innerHTML;
 }
-
-const currentTrip = {
-    name: "Japan with family",
-    timezone: "Asia/Tokyo",
-    timezoneLabel: "JST"
-};
 
 function getTripTime() {
     return new Intl.DateTimeFormat("en-GB", {
@@ -392,10 +396,13 @@ function renderSpots() {
     renderFilters();
     const list = document.getElementById("spot-list");
 
-    const sortedSpots = spots.map(spot => ({
-        ...spot,
-        ...getSpotStatus(spot)
-    })).sort(sortSpots);
+    const sortedSpots = spots
+        .filter(spot => spot.trip_id === currentTrip.trip_id)
+        .map(spot => ({
+            ...spot,
+            ...getSpotStatus(spot)
+        }))
+        .sort(sortSpots);
     
     const renderCard = spot => `
         <article class="spot-card
@@ -720,7 +727,8 @@ spotForm.addEventListener("submit", event => {
         visited: existing?.visited ?? false,
         address: fields.address,
         coordinates: parseAppleMapsLink(fields.maps_url)?.coordinates || "",
-        apple_place_id: parseAppleMapsLink(fields.maps_url)?.apple_place_id || ""
+        apple_place_id: parseAppleMapsLink(fields.maps_url)?.apple_place_id || "",
+        trip_id: currentTrip.trip_id
     };
 
     if (editingId) {
