@@ -1084,14 +1084,6 @@ header h1 {
   flex-shrink: 0;
 }
 
-.spot-section-heading::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: var(--border);
-  opacity: 0.6;
-}
-
 #spots-page,
 #spot-list,
 .spot-section {
@@ -1114,7 +1106,37 @@ header h1 {
 }
 
 .spot-section-heading::after {
-  display: none;
+  content: "";
+  display: block;
+  flex: 1;
+  height: 1px;
+  margin-left: 12px;
+  background: linear-gradient(
+    to right,
+    var(--heading-color, var(--border)),
+    transparent
+  );
+  opacity: 0.35;
+}
+
+.spot-section-heading:has(.pink) {
+  --heading-color: #F3A7C9;
+}
+
+.spot-section-heading:has(.green) {
+  --heading-color: #D0EF79;
+}
+
+.spot-section-heading:has(.blue) {
+  --heading-color: #A1C7F5;
+}
+
+.spot-section-heading:has(.muted) {
+  --heading-color: #BAAEC9;
+}
+
+.spot-section-heading:has(.purple) {
+  --heading-color: #C1A1F8;
 }
 
 .spot-card {
