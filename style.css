@@ -1037,3 +1037,24 @@ header h1 {
 #form-title:focus {
   outline: none;
 }
+
+.required-mark {
+  color: #F3A7C9;
+  font-weight: 700;
+  margin-left: 2px;
+}
+
+.field-error {
+  color: #F3A7C9;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+#spot-form input.invalid {
+  border-color: #F3A7C9;
+  background: rgba(243, 167, 201, 0.05);
+}
+
+#spot-form [hidden] {
+  display: none;
+}
