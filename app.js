@@ -4,7 +4,15 @@ const sampleSpots = [
         row_id: "sample-1",
         name: "Cafe&Meal MUJI Tokyo Ariake",
         address: "1-7, Ariake 2-Chōme, Koto, Tokyo, Japan 135-0063",
-        hours: "10:00–18:00",
+        hours: {
+            mon: [["10:00", "19:00"]],
+            tue: [["10:00", "19:00"]],
+            wed: [["10:00", "19:00"]],
+            thu: [["10:00", "19:00"]],
+            fri: [["11:00", "20:00"]],
+            sat: [["10:00", "19:00"]],
+            sun: [["10:00", "19:00"]]
+        },
         tags: ["Food","Cafe"],
         cash: "Y",
         card: "Y",
