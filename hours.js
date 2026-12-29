@@ -71,6 +71,7 @@ function formatDayHours(hours) {
 let hoursDraft = normalizeHours(null);
 let regularHours = null;
 let onHoursChanged = () => {};
+let expandedDay = null;
 
 function renderHoursEditor() {
     const closed = document.getElementById("closed-days");
@@ -97,11 +98,43 @@ function renderHoursEditor() {
 
         closed.appendChild(button);
 
-        weekly.appendChild(renderWeeklyDay(day));
+        const accordion = document.createElement("details");
+            accordion.className = "day-accordion";
+            accordion.open = expandedDay === day;
+            
+            const summary = document.createElement("summary");
+            
+            const dayName = document.createElement("span");
+            dayName.className = "day-name";
+            dayName.textContent = day;
+            
+            const hoursText = document.createElement("span");
+            hoursText.className = "day-hours";
+            hoursText.textContent = formatDayHours(hoursDraft[day]);
+            
+            summary.append(dayName, hoursText);
+            accordion.append(summary, renderWeeklyDay(day));
+            
+            summary.onclick = event => {
+              event.preventDefault();
+            
+              expandedDay = accordion.open ? null : day;
+            
+              weekly.querySelectorAll("details").forEach(item => {
+                item.open = item === accordion && expandedDay === day;
+              });
+            };
+            
+            accordion.addEventListener("change", () => {
+              hoursText.textContent = formatDayHours(hoursDraft[day]);
+            });
+            
+            weekly.appendChild(accordion);
     });
 }
 
 function loadHoursEditor(hours) {
+    expandedDay = null;
     hoursDraft = normalizeHours(hours);
 
     regularHours = Object.values(hoursDraft)
