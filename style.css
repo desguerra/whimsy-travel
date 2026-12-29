@@ -1144,3 +1144,35 @@ header h1 {
 .spot-card.is-focused {
   border-color: #C1A1F8;
 }
+
+.compact-info {
+  display: none;
+}
+
+.spot-card:not(.is-focused) .location,
+.spot-card:not(.is-focused) .spot-hours {
+  display: none;
+}
+
+.spot-card:not(.is-focused) .compact-info {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--muted);
+  margin: 5px 0;
+}
+
+.compact-info svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.compact-location,
+.compact-hours {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
