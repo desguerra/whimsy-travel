@@ -502,10 +502,15 @@ function renderSpots() {
     
         return `
             <section class="spot-section">
-                <h3 class="section-heading ${section.color}">
-                    ${section.title}
-                </h3>
+        
+                <div class="spot-section-heading">
+                    <h3 class="section-heading ${section.color}">
+                        ${section.title}
+                    </h3>
+                </div>
+        
                 ${items.map(renderCard).join("")}
+        
             </section>
         `;
     }).join("") || "<p>No matching spots.</p>";
