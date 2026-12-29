@@ -923,3 +923,91 @@ header h1 {
     padding: 8px 0 0;
     font-size: 12px;
 }
+
+.day-accordion {
+  border-bottom: 1px solid var(--border);
+}
+
+.day-accordion summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.day-accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.day-accordion summary::after {
+  content: "⌄";
+  color: var(--muted);
+}
+
+.day-accordion[open] summary::after {
+  transform: rotate(180deg);
+}
+
+.day-name {
+  text-transform: capitalize;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.day-hours {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: right;
+}
+
+.day-accordion .weekly-day {
+  border: 0;
+  padding: 4px 0 12px;
+}
+
+.day-accordion .weekly-day-header strong {
+  display: none;
+}
+
+#spot-dialog {
+  padding: 0;
+  max-height: 90dvh;
+  overflow: hidden;
+}
+
+#spot-form {
+  display: flex;
+  flex-direction: column;
+  max-height: 90dvh;
+  gap: 0;
+  padding: 0;
+}
+
+.spot-form-header {
+  flex-shrink: 0;
+  padding: 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.spot-form-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.spot-form-footer {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  padding-bottom: max(14px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
