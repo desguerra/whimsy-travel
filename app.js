@@ -34,6 +34,20 @@ const sampleSpots = [
         favorite: false,
         visited: false,
         notes: "Mega store for all needs and wants"
+    },
+    {
+        maps_url: "https://maps.apple/p/Bmw5bLJR4qEraT",
+        row_id: "sample-3",
+        name: "Lawson",
+        address: "8-3, Nishishinjuku 3-Chōme, Shinjuku, Tokyo, Japan 160-0023",
+        hours: "24 hours",
+        tags: ["Konbini","Shopping","Open Late"],
+        cash: "U",
+        card: "Y",
+        tap_to_pay: "Y",
+        favorite: true,
+        visited: false,
+        notes: "Mega store for all needs and wants"
     }
 ];
 
@@ -385,6 +399,8 @@ function spotIcon(name) {
     `;
 }
 
+let focusedSpotId;
+
 function renderSpots() {
     renderFilters();
     const list = document.getElementById("spot-list");
@@ -396,8 +412,11 @@ function renderSpots() {
     
     const renderCard = spot => `
         <article class="spot-card
-            ${spot.closingSoon ? "closing-soon" : ""}">
-
+            ${spot.closingSoon ? "closing-soon" : ""}
+            ${focusedSpotId === encodeURIComponent(spot.row_id)
+                ? "is-focused" : ""}"
+            data-spot-id="${encodeURIComponent(spot.row_id)}">
+            
             <div class="spot-header">
                 <span class="status ${spot.openingSoon
                     ? 'opening'
@@ -494,6 +513,20 @@ function renderSpots() {
     ];
     
     const visible = sortedSpots.filter(matchesFilters);
+        
+    const firstSpot = sections
+        .flatMap(section => visible.filter(section.match))[0];
+    
+    if (
+        focusedSpotId === undefined ||
+        (focusedSpotId !== null &&
+         !visible.some(spot =>
+             encodeURIComponent(spot.row_id) === focusedSpotId))
+    ) {
+        focusedSpotId = firstSpot
+            ? encodeURIComponent(firstSpot.row_id)
+            : undefined;
+    }
     
     list.innerHTML = sections.map(section => {
         const items = visible.filter(section.match);
@@ -515,6 +548,26 @@ function renderSpots() {
         `;
     }).join("") || "<p>No matching spots.</p>";
 }
+
+document.getElementById("spot-list")
+    .addEventListener("click", event => {
+        const card = event.target.closest(".spot-card");
+
+        if (!card) return;
+        if (event.target.closest("button, a")) return;
+
+        focusedSpotId = card.classList.contains("is-focused")
+            ? null
+            : card.dataset.spotId;
+
+        document.querySelectorAll(".spot-card")
+            .forEach(item => {
+                item.classList.toggle(
+                    "is-focused",
+                    item.dataset.spotId === focusedSpotId
+                );
+            });
+    });
 
 renderSpots();
 
