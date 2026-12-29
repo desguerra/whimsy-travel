@@ -71,94 +71,104 @@
     
     <dialog id="spot-dialog">
         <form id="spot-form">
-            <h2 id="form-title">Add spot</h2>
     
-            <label>Maps link
-                <input name="maps_url" type="url"
-                       placeholder="Paste Apple or Google Maps link">
-            </label>
-            <small id="import-status"></small>
-    
-            <label>Name
-                <input name="name" required>
-            </label>
-            
-            <label>Address
-                <input name="address">
-            </label>
-    
-            <div class="tag-field">
-                <span>Tags</span>
-                <input type="hidden" name="tags">
-                <div id="spot-tag-picker"></div>
+            <div class="spot-form-header">
+                <h2 id="form-title">Add spot</h2>
             </div>
     
-            <div class="hours-editor">
-                <label class="hours-toggle">
-                    <input type="checkbox" id="open-24">
-                    Open 24 hours
+            <div class="spot-form-body">
+    
+                <label>Maps link
+                    <input name="maps_url" type="url"
+                           placeholder="Paste Apple or Google Maps link">
                 </label>
-            
-                <div class="form-row" id="regular-hours">
-                    <label>Opens
-                        <input id="regular-open" type="time">
+                <small id="import-status"></small>
+    
+                <label>Name
+                    <input name="name" required>
+                </label>
+    
+                <label>Address
+                    <input name="address">
+                </label>
+    
+                <div class="tag-field">
+                    <span>Tags</span>
+                    <input type="hidden" name="tags">
+                    <div id="spot-tag-picker"></div>
+                </div>
+    
+                <div class="hours-editor">
+                    <label class="hours-toggle">
+                        <input type="checkbox" id="open-24">
+                        Open 24 hours
                     </label>
-            
-                    <label>Closes
-                        <input id="regular-close" type="time">
+    
+                    <div class="form-row" id="regular-hours">
+                        <label>Opens
+                            <input id="regular-open" type="time">
+                        </label>
+    
+                        <label>Closes
+                            <input id="regular-close" type="time">
+                        </label>
+                    </div>
+    
+                    <label>Days closed</label>
+                    <div id="closed-days"></div>
+    
+                    <details>
+                        <summary>Customize weekly hours</summary>
+                        <div id="weekly-hours"></div>
+                    </details>
+                </div>
+    
+                <div class="form-row">
+                    <label>Cash
+                        <select name="cash">
+                            <option value="U">❔</option>
+                            <option value="Y">✅</option>
+                            <option value="N">❌</option>
+                        </select>
+                    </label>
+    
+                    <label>Card
+                        <select name="card">
+                            <option value="U">❔</option>
+                            <option value="Y">✅</option>
+                            <option value="N">❌</option>
+                        </select>
+                    </label>
+    
+                    <label>Tap to pay
+                        <select name="tap_to_pay">
+                            <option value="U">❔</option>
+                            <option value="Y">✅</option>
+                            <option value="N">❌</option>
+                        </select>
                     </label>
                 </div>
-            
-                <label>Days closed</label>
-                <div id="closed-days"></div>
-            
-                <details>
-                    <summary>Customize weekly hours</summary>
-                    <div id="weekly-hours"></div>
-                </details>
+    
+                <label>Notes
+                    <textarea name="notes" rows="3"></textarea>
+                </label>
+    
             </div>
     
-            <div class="form-row">
-                <label>Cash
-                    <select name="cash">
-                        <option value="U">❔</option>
-                        <option value="Y">✅</option>
-                        <option value="N">❌</option>
-                    </select>
-                </label>
+            <div class="spot-form-footer">
+                <button type="button" id="delete-spot" hidden>
+                    Delete
+                </button>
     
-                <label>Card
-                    <select name="card">
-                        <option value="U">❔</option>
-                        <option value="Y">✅</option>
-                        <option value="N">❌</option>
-                    </select>
-                </label>
-    
-                <label>Tap to pay
-                    <select name="tap_to_pay">
-                        <option value="U">❔</option>
-                        <option value="Y">✅</option>
-                        <option value="N">❌</option>
-                    </select>
-                </label>
-            </div>
-    
-            <label>Notes
-                <textarea name="notes" rows="3"></textarea>
-            </label>
-    
-            <div class="form-row">
                 <button type="button" id="cancel-spot">
                     Cancel
                 </button>
+    
                 <button type="submit" class="primary">
                     Save spot
                 </button>
-                <button type="button" id="delete-spot" hidden>
-                    Delete spot
-                </button>
             </div>
+    
         </form>
     </dialog>
 
