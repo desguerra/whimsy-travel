@@ -119,7 +119,9 @@ function getSpotStatus(spot) {
                 ? `Open until ${close}`
                 : openingSoon
                     ? `Opens in ${untilOpen} min`
-                    : "Closed"
+                    : "Closed",
+        minutesUntilClose: isOpen ? remaining : null,
+        minutesUntilOpen: !isOpen ? untilOpen : null,
     };
 }
 
@@ -167,7 +169,7 @@ function renderFilters() {
     const previousArea = areaFilter.value;
 
     const areas = [...new Set(
-        spots.map(spot => spot.area).filter(Boolean)
+        spots.map(spot => getSpotArea(spot)).filter(Boolean)
     )].sort();
 
     areaFilter.replaceChildren(
@@ -255,25 +257,72 @@ function matchesFilters(spot) {
 
     const area = document.getElementById("area-filter").value;
     const status = document.getElementById("status-filter").value;
-    const visit = document.getElementById("visit-filter").value;
 
     const text = [
         spot.name, spot.area, spot.notes, ...spot.tags
     ].join(" ").toLowerCase();
 
     return text.includes(query)
-        && (!area || spot.area === area)
+        && (!area || getSpotArea(spot) === area)
         && (!status
             || status === "open" && spot.isOpen
             || status === "soon" && spot.closingSoon
             || status === "opening" && spot.openingSoon
             || status === "closed" && spot.status === "Closed"
             || status === "unknown" && spot.status === "Hours unknown")
-        && (!visit
-            || visit === "visited" && spot.visited
-            || visit === "unvisited" && !spot.visited)
         && (!selectedTags.size
             || spot.tags.some(tag => selectedTags.has(tag)));
+}
+
+function sortSpots(a, b) {
+    const sort = document.getElementById("sort-filter").value;
+
+    if (sort === "favorites" && a.favorite !== b.favorite) {
+        return Number(b.favorite) - Number(a.favorite);
+    }
+
+    if (sort === "visited" && a.visited !== b.visited) {
+        return Number(b.visited) - Number(a.visited);
+    }
+
+    if (sort === "unvisited" && a.visited !== b.visited) {
+        return Number(a.visited) - Number(b.visited);
+    }
+
+    return (a.minutesUntilClose ?? 999999)
+        - (b.minutesUntilClose ?? 999999)
+        || (a.minutesUntilOpen ?? 999999)
+        - (b.minutesUntilOpen ?? 999999)
+        || a.name.localeCompare(b.name);
+}
+
+function spotIcon(name) {
+    const icons = {
+        maps: `
+            <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/>
+            <circle cx="12" cy="10" r="3"/>
+        `,
+        visited: `
+            <circle cx="12" cy="12" r="9"/>
+            <path d="m8 12 3 3 5-6"/>
+        `,
+        edit: `
+            <path d="m15 5 4 4M4 20l5-1L21 7l-4-4L5 15Z"/>
+        `
+    };
+
+    return `
+        <svg viewBox="0 0 24 24"
+             width="19" height="19"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.7"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+            ${icons[name]}
+        </svg>
+    `;
 }
 
 function renderSpots() {
@@ -283,10 +332,7 @@ function renderSpots() {
     const sortedSpots = spots.map(spot => ({
         ...spot,
         ...getSpotStatus(spot)
-    })).sort((a, b) =>
-        Number(b.favorite) - Number(a.favorite) ||
-        Number(a.visited) - Number(b.visited)
-    );
+    })).sort(sortSpots);
     
     const renderCard = spot => `
         <article class="spot-card
@@ -308,7 +354,7 @@ function renderSpots() {
             <h3>${escapeHTML(spot.name)}</h3>
 
             <p class="location">
-                ${escapeHTML(spot.area)} · ${escapeHTML(spot.hours)}
+                ${escapeHTML(shortAddress(spot))} · ${escapeHTML(spot.hours)}
             </p>
 
             <div class="tags">
@@ -319,7 +365,7 @@ function renderSpots() {
                 `).join("")}
             </div>
 
-            <p class="notes">${escapeHTML(shortAddress(spot))}</p>
+            <p class="notes">${escapeHTML(spot.notes)}</p>
 
             <div class="payments">
                 <span>Cash ${paymentIcons[spot.cash]}</span>
@@ -329,17 +375,23 @@ function renderSpots() {
 
             <div class="spot-actions">
                 <button data-action="maps"
-                        data-id="${encodeURIComponent(spot.row_id)}">
-                    ↗ Maps
+                        data-id="${encodeURIComponent(spot.row_id)}"
+                        aria-label="Open Maps">
+                    ${spotIcon("maps")}
                 </button>
+            
                 <button data-action="visited"
                         data-id="${encodeURIComponent(spot.row_id)}"
-                        class="${spot.visited ? "visited" : ""}">
-                    ${spot.visited ? "✓ Visited" : "Mark visited"}
+                        class="${spot.visited ? 'visited' : ''}"
+                        aria-label="Mark visited"
+                        aria-pressed="${spot.visited}">
+                    ${spotIcon("visited")}
                 </button>
+            
                 <button data-action="edit"
-                        data-id="${encodeURIComponent(spot.row_id)}">
-                    Edit
+                        data-id="${encodeURIComponent(spot.row_id)}"
+                        aria-label="Edit spot">
+                    ${spotIcon("edit")}
                 </button>
             </div>
         </article>
@@ -505,7 +557,6 @@ spotForm.addEventListener("submit", event => {
         ...existing,
         row_id: editingId ?? crypto.randomUUID(),
         name: fields.name.trim(),
-        area: fields.area.trim(),
         maps_url: fields.maps_url.trim(),
         tags: fields.tags.split(",")
             .map(tag => tag.trim())
@@ -772,4 +823,11 @@ function shortAddress(spot) {
     }
 
     return spot.address;
+}
+
+function getSpotArea(spot) {
+    return shortAddress(spot)
+        .split(",")[0]
+        .trim()
+        .replace(/\s+\d+\s*[-–]?\s*ch[oō]me.*$/i, "");
 }
