@@ -48,10 +48,11 @@
                         <option value="unknown">Hours unknown</option>
                     </select>
             
-                    <select id="visit-filter">
-                        <option value="" selected>All visits</option>
-                        <option value="unvisited">Not visited</option>
-                        <option value="visited">Visited</option>
+                    <select id="sort-filter">
+                        <option value="closing">Closes soonest</option>
+                        <option value="favorites">Favorites first</option>
+                        <option value="unvisited">Not visited first</option>
+                        <option value="visited">Visited first</option>
                     </select>
                 </div>
             
@@ -80,10 +81,6 @@
     
             <label>Name
                 <input name="name" required>
-            </label>
-    
-            <label>Area
-                <input name="area">
             </label>
             
             <label>Address
