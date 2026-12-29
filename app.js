@@ -308,7 +308,11 @@ function spotIcon(name) {
         `,
         edit: `
             <path d="m15 5 4 4M4 20l5-1L21 7l-4-4L5 15Z"/>
-        `
+        `,
+        clock: `
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 7v5l3 2"/>
+        `,
     };
 
     return `
@@ -354,7 +358,15 @@ function renderSpots() {
             <h3>${escapeHTML(spot.name)}</h3>
 
             <p class="location">
-                ${escapeHTML(shortAddress(spot))} · ${escapeHTML(spot.hours)}
+                ${spotIcon("maps")}
+                <span>${escapeHTML(shortAddress(spot))}</span>
+            </p>
+            
+            <p class="spot-hours">
+                ${spotIcon("clock")}
+                <span>
+                    ${escapeHTML(spot.todayHours || spot.hours || "Hours unknown")}
+                </span>
             </p>
 
             <div class="tags">
