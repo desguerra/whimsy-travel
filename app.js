@@ -103,15 +103,23 @@ function getSpotStatus(spot) {
 
     const remaining = (end - now + 1440) % 1440;
     const closingSoon = isOpen && remaining <= 60;
+    
+    const untilOpen = (start - now + 1440) % 1440;
+
+    const openingSoon = !isOpen &&
+        untilOpen > 0 && untilOpen <= 60;
 
     return {
         isOpen,
         closingSoon,
+        openingSoon,
         status: closingSoon
             ? `Closes in ${remaining} min`
             : isOpen
                 ? `Open until ${close}`
-                : "Closed"
+                : openingSoon
+                    ? `Opens in ${untilOpen} min`
+                    : "Closed"
     };
 }
 
@@ -280,7 +288,9 @@ function renderSpots() {
             ${spot.closingSoon ? "closing-soon" : ""}">
 
             <div class="spot-header">
-                <span class="status ${spot.isOpen ? 'open' : 'closed'}">
+                <span class="status ${spot.openingSoon
+                    ? 'opening'
+                    : spot.isOpen ? 'open' : 'closed'}">
                     ${escapeHTML(spot.status)}
                 </span>
                 <button class="favorite"
@@ -345,6 +355,11 @@ function renderSpots() {
             title: "Open now",
             color: "green",
             match: s => !s.closingSoon && !s.favorite && s.isOpen
+        },
+        {
+            title: "Opening soon",
+            color: "blue",
+            match: s => !s.favorite && s.openingSoon
         },
         {
             title: "Closed",
