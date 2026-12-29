@@ -93,14 +93,29 @@
                 <div id="spot-tag-picker"></div>
             </div>
     
-            <div class="form-row">
-                <label>Opens
-                    <input name="open" type="time">
+            <div class="hours-editor">
+                <label class="hours-toggle">
+                    <input type="checkbox" id="open-24">
+                    Open 24 hours
                 </label>
-    
-                <label>Closes
-                    <input name="close" type="time">
-                </label>
+            
+                <div class="form-row" id="regular-hours">
+                    <label>Opens
+                        <input id="regular-open" type="time">
+                    </label>
+            
+                    <label>Closes
+                        <input id="regular-close" type="time">
+                    </label>
+                </div>
+            
+                <label>Days closed</label>
+                <div id="closed-days"></div>
+            
+                <details>
+                    <summary>Customize weekly hours</summary>
+                    <div id="weekly-hours"></div>
+                </details>
             </div>
     
             <div class="form-row">
@@ -147,6 +162,7 @@
         </form>
     </dialog>
 
+    <script src="hours.js"></script>
     <script src="app.js"></script>
     
 </body>
