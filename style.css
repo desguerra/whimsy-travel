@@ -712,7 +712,7 @@ input::-webkit-search-cancel-button {
 }
 
 html, body {
-    overflow-x: hidden;
+    overflow-x: clip;
 }
 
 header {
@@ -1089,4 +1089,16 @@ header h1 {
   height: 1px;
   background: var(--border);
   opacity: 0.6;
+}
+
+#spots-page,
+#spot-list,
+.spot-section {
+  overflow: visible;
+}
+
+.spot-section-heading {
+  position: sticky;
+  top: 0;
+  z-index: 10;
 }
