@@ -69,6 +69,7 @@ nav {
     gap: 8px;
     padding: 12px;
     padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    z-index: 100;
     background: var(--surface);
     border-top: 1px solid var(--border);
 }
@@ -1100,7 +1101,20 @@ header h1 {
 .spot-section-heading {
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: 2;
+  background: var(--background);
+  padding: 6px 0;
+  display: flex;
+  align-items: center;
+}
+
+.spot-section-heading .section-heading {
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.spot-section-heading::after {
+  display: none;
 }
 
 .spot-card {
@@ -1209,6 +1223,10 @@ header h1 {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+#spot-list {
+  padding-bottom: calc(90px + env(safe-area-inset-bottom));
 }
 
 @media (prefers-reduced-motion: reduce) {
