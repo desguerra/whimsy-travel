@@ -1229,6 +1229,10 @@ header h1 {
   padding-bottom: calc(90px + env(safe-area-inset-bottom));
 }
 
+#spots-page {
+  isolation: isolate;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .spot-card {
     transform: none;
