@@ -1367,3 +1367,17 @@ header h1 {
   min-width: 0;
   box-sizing: border-box;
 }
+
+#filter-panel .hours-filter-row {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+#status-filter {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
