@@ -25,10 +25,45 @@
             <div class="search-row">
                 <input id="search" type="search"
                        placeholder="⌕ Search spots...">
+                    
+                <div class="sort-control">
+                    <svg width="20" height="20"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+                        <path d="M3 16l4 4 4-4"/>
+                        <path d="M7 20V4"/>
+                        <path d="M11 4h10"/>
+                        <path d="M11 9h7"/>
+                        <path d="M11 14h4"/>
+                    </svg>
+                
+                    <select id="sort-filter" aria-label="Sort spots">
+                        <option value="closing">Closes soonest</option>
+                        <option value="favorites">Favorites first</option>
+                        <option value="unvisited">Not visited first</option>
+                        <option value="visited">Visited first</option>
+                    </select>
+                
+                </div>
             
                 <button id="toggle-filters" type="button"
-                        aria-expanded="false">
-                    Filters
+                        aria-expanded="false" aria-label="Filters">
+                    <svg width="20" height="20"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round">
+                        <path d="M4 7h16M4 17h16"/>
+                        <circle cx="9" cy="7" r="3"
+                                fill="#252030"/>
+                        <circle cx="15" cy="17" r="3"
+                                fill="#252030"/>
+                    </svg>
                 </button>
             </div>
             
@@ -47,13 +82,7 @@
                         <option value="closed">Closed</option>
                         <option value="unknown">Hours unknown</option>
                     </select>
-            
-                    <select id="sort-filter">
-                        <option value="closing">Closes soonest</option>
-                        <option value="favorites">Favorites first</option>
-                        <option value="unvisited">Not visited first</option>
-                        <option value="visited">Visited first</option>
-                    </select>
+
                 </div>
             
                 <div id="tag-filters"></div>
