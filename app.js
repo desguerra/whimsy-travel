@@ -152,6 +152,8 @@ const defaultTags = [
     "Fancy"
 ];
 
+let tagsExpanded = false;
+
 function renderFilters() {
     const areaFilter = document.getElementById("area-filter");
     const previousArea = areaFilter.value;
