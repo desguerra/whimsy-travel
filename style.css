@@ -771,3 +771,8 @@ header h1 {
     padding: 8px 6px;
     min-height: 40px;
 }
+
+.blue,
+.spot-card .status.opening {
+    color: #A4C9F5;
+}
