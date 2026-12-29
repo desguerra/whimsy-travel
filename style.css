@@ -685,3 +685,89 @@ input::-webkit-search-cancel-button {
     background: transparent;
     color: var(--muted);
 }
+
+#filters,
+#filter-panel {
+    min-width: 0;
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+#tag-filters {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.tag-rail {
+    flex: 1 1 0;
+    width: 0;
+    min-width: 0;
+    overflow-x: auto;
+}
+
+.clear-tags,
+.expand-tags {
+    flex-shrink: 0;
+}
+
+html, body {
+    overflow-x: hidden;
+}
+
+header {
+    margin-bottom: 18px;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 28px;
+    line-height: 1.2;
+}
+
+#current-trip {
+    padding: 12px;
+    margin-bottom: 12px;
+}
+
+#filters {
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+#search,
+#toggle-filters {
+    background: var(--surface);
+    min-height: 42px;
+}
+
+.section-heading {
+    margin: 18px 0 8px;
+}
+
+.spot-card h3 {
+    margin: 4px 0;
+    font-size: 18px;
+}
+
+.favorite {
+    line-height: 1;
+}
+
+.location {
+    margin: 4px 0 8px;
+}
+
+.notes {
+    margin: 10px 0;
+}
+
+.spot-actions {
+    margin-top: 12px;
+    padding-top: 10px;
+}
+
+.spot-actions button {
+    padding: 8px 6px;
+    min-height: 40px;
+}
